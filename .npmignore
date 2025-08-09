@@ -2,10 +2,15 @@
 .bob.json
 .DS_Store
 .git
-.travis.yml
+.github
+.gitignore
+.npmignore
+.rtk.json
 avatar.jpg
+core
+eslint.config.js
 node_modules
-npm-debug.log
+*.log
 screenshots
 test
 test-integration
