@@ -3,55 +3,57 @@
 <!-- END:AVATAR -->
 
 <!-- BEGIN:BADGES -->
-[![Build Status](https://img.shields.io/travis/cliffano/cmdt.svg)](http://travis-ci.org/cliffano/cmdt)
-[![Dependencies Status](https://img.shields.io/david/cliffano/cmdt.svg)](http://david-dm.org/cliffano/cmdt)
-[![Coverage Status](https://img.shields.io/coveralls/cliffano/cmdt.svg)](https://coveralls.io/r/cliffano/cmdt?branch=main)
-[![Published Version](https://img.shields.io/npm/v/cmdt.svg)](http://www.npmjs.com/package/cmdt)
+[![Build Status](https://github.com/cliffano/cmdt/workflows/CI/badge.svg)](https://github.com/cliffano/cmdt/actions?query=workflow%3ACI)
+[![Dependencies Status](https://img.shields.io/librariesio/release/npm/cmdt)](https://libraries.io/npm/cmdt)
+[![Code Scanning Status](https://github.com/cliffano/cmdt/workflows/CodeQL/badge.svg)](https://github.com/cliffano/cmdt/actions?query=workflow%3ACodeQL)
+[![Coverage Status](https://coveralls.io/repos/github/cliffano/cmdt/badge.svg?branch=main)](https://coveralls.io/r/cliffano/cmdt?branch=main)
+[![Security Status](https://snyk.io/test/github/cliffano/cmdt/badge.svg)](https://snyk.io/test/github/cliffano/cmdt)
+[![Published Version](https://img.shields.io/npm/v/cmdt.svg)](https://www.npmjs.com/package/cmdt)
 <!-- END:BADGES -->
-<br/>
-[![npm Badge](https://nodei.co/npm/cmdt.png)](http://npmjs.org/package/cmdt)
 
-Cmdt
-----
+# Cmdt
 
 Cmdt is a command-line tool for testing command-line tools.
 
 This is handy for testing a command line execution result by checking its exit code and output. Commands will be executed in a temporary directory /tmp/cmdt-<millis>-<pid>/<filepath> , this directory will be removed after all tests are completed unless -d/--debug flag is specified.
 
-Installation
-------------
+## Installation
 
-```shell
+```bash
 npm install -g cmdt
 ```
 
-Usage
------
+## Usage
 
 Run tests on specified test files:
 
-```text
+```bash
 cmdt run <file1>.yml <file2>.yml
 ```
 
 Run all test files contained in a directory:
 
-```text
+```bash
 cmdt run <dir>
 ```
 
 Debug exit code and output of failing tests, temporary directory will be logged and won't be removed at the end of the execution:
 
-```text
+```bash
 cmdt run --debug <file>.yml <dir>
 ```
 
-Test File
----------
+Show help guide:
+
+```bash
+cmdt --help
+```
+
+## Test File
 
 Set test command, expected exit code and/or output regular expression in a .yml file:
 
-```text
+```yaml
 - description: should display user name
   command: whoami
   exitcode: 0
@@ -69,7 +71,7 @@ Set test command, expected exit code and/or output regular expression in a .yml 
 
 Parameters can also be specified, and used in test command:
 
-```text
+```yaml
 - params:
     first_name: 'Theodore'
     last_name: 'Twombly'
@@ -85,9 +87,11 @@ Parameters can also be specified, and used in test command:
 
 Environment variables are available as _env parameter in test commands:
 
-```shell
+```bash
 NAME="Theodore Twombly" cmdt run <file>.yml <dir>
+```
 
+```yaml
 - command: 'echo "Hello {_env.NAME}!"'
   exitcode: 0
   output: 'echo "Hello Theodore Twombly!"'
@@ -95,7 +99,7 @@ NAME="Theodore Twombly" cmdt run <file>.yml <dir>
 
 Test fixtures files and directories can be specified in fixtures array, which will then be copied to test execution directory:
 
-```text
+```yaml
 # assuming path/to/data_dir/foobar.txt and path/to/another_dir/barfoo.txt exist
 - fixtures:
   - path/to/data_dir
@@ -108,80 +112,35 @@ Test fixtures files and directories can be specified in fixtures array, which wi
   exitcode: 0
 ```
 
-Test Fields
------------
+## Test Fields
 
-<table>
-  <tr>
-```html
-<th>Name</th>
-<th>Description</th>
-<th>Mandatory</th>
-```
-  </tr>
-  <tr>
-```html
-<td>description</td>
-<td>description of the test</td>
-<td>No</td>
-```
-  </tr>
-  <tr>
-```html
-<td>command</td>
-<td>command line to be executed</td>
-<td>Yes</td>    
-```
-  </tr>
-  <tr>
-```html
-<td>exitcode</td>
-<td>expected exit code</td>
-<td>No</td>
-```
-  </tr>
-  <tr>
-```html
-<td>output</td>
-<td>stdout + stderr output, regexp matching</td>
-<td>No</td>
-```
-  </tr>
-  <tr>
-```html
-<td>stdout</td>
-<td>stdout only output, regexp matching</td>
-<td>No</td>
-```
-  </tr>
-  <tr>
-```html
-<td>stderr</td>
-<td>stderr only output, regexp matching</td>
-<td>No</td>
-```
-  </tr>
-</table>
+| Name | Description | Mandatory |
+|------|-------------|-----------|
+| `description` | description of the test | No |
+| `command` | command line to be executed | Yes |
+| `exitcode` | expected exit code | No |
+| `output` | stdout + stderr output, regexp matching | No |
+| `stdout` | stdout only output, regexp matching | No |
+| `stderr` | stderr only output, regexp matching | No |
 
-Screenshots
------------
+## Screenshots
 
-![Success with directory arg screenshot](../master/screenshots/success-dir.jpg?raw=true)
-![Failure with file arg on debug mode screenshot](../master/screenshots/failure-file-debug.jpg?raw=true)
+![Success with directory arg screenshot](screenshots/success-dir.jpg?raw=true)
+![Failure with file arg on debug mode screenshot](screenshots/failure-file-debug.jpg?raw=true)
 
-Colophon
---------
+## Colophon
 
 <!-- BEGIN:DEVELOPERS_GUIDE -->
-[Developer's Guide](https://cliffano.github.io/developers_guide.html#nodejs)
+[Developer's Guide](https://cliffano.github.io/developers-guide-nodejs.html)
 <!-- END:DEVELOPERS_GUIDE -->
 
 <!-- BEGIN:BUILD_REPORTS -->
 Build reports:
 
 * [Code complexity report](https://cliffano.github.io/cmdt/complexity/plato/index.html)
-* [Unit tests report](https://cliffano.github.io/cmdt/test/buster.out)
-* [Test coverage report](https://cliffano.github.io/cmdt/coverage/buster-istanbul/lcov-report/lib/index.html)
-* [Integration tests report](https://cliffano.github.io/cmdt/test-integration/cmdt.out)
-* [API Documentation](https://cliffano.github.io/cmdt/doc/dox-foundation/index.html)
+* [Unit tests report](https://cliffano.github.io/cmdt/test/mocha.txt)
+* [Test coverage report](https://cliffano.github.io/cmdt/coverage/c8/index.html)
+* [Integration tests report](https://cliffano.github.io/cmdt/test-integration/cmdt.txt)
+* [API Documentation](https://cliffano.github.io/cmdt/doc/jsdoc/index.html)
+
 <!-- END:BUILD_REPORTS -->

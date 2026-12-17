@@ -1,0 +1,15 @@
+---
+package_name: cmdt
+author: Cliffano Subagio
+generator:
+  component: node-cli
+  inputs:
+    project_id: cmdt
+    project_name: Cmdt
+    project_desc: Command-line tool for testing command-line tools
+    author_name: Cliffano Subagio
+    author_email: cliffano@gmail.com
+    author_url: https://github.com/cliffano
+    github_id: cliffano
+    github_repo: cmdt
+    github_token_prefix: STUDIO
