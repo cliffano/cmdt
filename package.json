@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "async": "^3.2.6",
-    "bagofcli": "^3.1.0",
+    "bagofcli": "^4.0.0",
     "colors": "^1.4.0",
     "fs-extra": "^11.4.0",
     "jazz": "^1.2.0",
