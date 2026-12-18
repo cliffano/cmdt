@@ -346,20 +346,9 @@ describe("cmdt - _testCb", function () {
       output: "someoutput",
     };
     cmdt._testCb(test, done)();
-  });
-
-  it("should emit failure to reporter when there is an error", function (done) {
-    this.mockReporter.expects("emit").withExactArgs(
-      "failure",
-      ["Output does not match expected regexp 'someotheroutput'"],
-      {
-        execId: "333-somefile2.yml",
-        exitcode: 0,
-        file: "somefile2.yml",
-        output: "someotheroutput",
-      },
-      { exitcode: 0, output: "someoutput" },
-    );
+  },
+  'should emit failure to reporter when there is an error': function (done) {
+    this.mockReporter.expects('emit').withExactArgs('failure', ['Output: \'someoutput\' does not match expected regexp \'someotheroutput\''], { execId: '333-somefile2.yml', exitcode: 0, file: 'somefile2.yml', output: 'someotheroutput' }, { exitcode: 0, output: 'someoutput' });
 
     const test = {
       execId: "333-somefile2.yml",
