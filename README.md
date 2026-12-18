@@ -4,11 +4,12 @@
 
 <!-- BEGIN:BADGES -->
 [![Build Status](https://github.com/cliffano/cmdt/workflows/CI/badge.svg)](https://github.com/cliffano/cmdt/actions?query=workflow%3ACI)
-[![Dependencies Status](https://img.shields.io/librariesio/release/npm/cmdt)](https://libraries.io/npm/cmdt)
 [![Code Scanning Status](https://github.com/cliffano/cmdt/workflows/CodeQL/badge.svg)](https://github.com/cliffano/cmdt/actions?query=workflow%3ACodeQL)
 [![Coverage Status](https://coveralls.io/repos/github/cliffano/cmdt/badge.svg?branch=main)](https://coveralls.io/r/cliffano/cmdt?branch=main)
-[![Security Status](https://snyk.io/test/github/cliffano/cmdt/badge.svg)](https://snyk.io/test/github/cliffano/cmdt)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cliffano/cmdt/badge)](https://scorecard.dev/viewer/?uri=github.com/cliffano/cmdt)
 [![Published Version](https://img.shields.io/npm/v/cmdt.svg)](https://www.npmjs.com/package/cmdt)
+[![Dependencies Status](https://img.shields.io/badge/dependencies-npmgraph-blue)](https://npmgraph.js.org/?q=cmdt#color=outdated)
+[![Security Status](https://snyk.io/test/github/cliffano/cmdt/badge.svg)](https://snyk.io/test/github/cliffano/cmdt)
 <!-- END:BADGES -->
 
 # Cmdt
