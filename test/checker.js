@@ -33,12 +33,16 @@ describe("checker - _checkOutput", function () {
     const test = { output: "Foo Bar" };
     const errors = checker.check(result, test);
     assert.equals(errors.length, 1);
-    assert.equals(errors[0], 'Output: \'Hello world\' does not match expected regexp \'Foo Bar\'');
-  },
-  'should return no error when there is no expectation': function () {
-    var result = { output: 'Hello world' };
-    var test   = {};
-    var errors = checker.check(result, test);
+    assert.equals(
+      errors[0],
+      "Output: 'Hello world' does not match expected regexp 'Foo Bar'",
+    );
+  });
+
+  it("should return no error when there is no expectation", function () {
+    const result = { output: "Hello world" };
+    const test = {};
+    const errors = checker.check(result, test);
     assert.equals(errors.length, 0);
   });
 

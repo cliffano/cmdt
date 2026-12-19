@@ -1,5 +1,5 @@
 - command: cmdt init
-  output: Creating example test files
+  output: Creating sample test files
 
 - description: Non-erronous commands should result in success
   command: cmdt run success-nix.yml

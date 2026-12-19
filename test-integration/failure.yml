@@ -1,7 +1,7 @@
 - command: cmdt init
-  output: Creating example test files
+  output: Creating sample test files
 
-- description: Erronous commands should result in success
+- description: Erronous commands should result in failure
   command: cmdt run failure.yml
-  exitcode: 0
-  output: 1 tests, 0 success, 1 failure
+  exitcode: 1
+  output: 1 test, 0 success, 1 failure
