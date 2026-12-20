@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgrade jazz, mkdirp, rimraf, yaml-js to latest majors
 - Upgrade bagofcli to 3.x, read the `run` command's positional file/dir args via `args.args` instead of the old variadic-arguments convention
 - Replace rimraf with fs.rmSync
+- Set min node engine to >= 22.0.0
 
 ## 1.0.1 - 2025-08-09
 ### Changed
