@@ -1,0 +1,85 @@
+"use strict";
+import fc from "fast-check";
+import referee from "@sinonjs/referee";
+import checker from "../lib/checker.js";
+const assert = referee.assert;
+
+/**
+ * Escape regular expression special characters so that the text is matched
+ * literally.
+ *
+ * @private
+ * @param {String} text - text to escape
+ * @return {String} escaped text
+ */
+function _escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const resultArb = fc.record({
+  exitcode: fc.integer(),
+  output: fc.string(),
+  stdout: fc.string(),
+  stderr: fc.string(),
+});
+
+describe("checker - check", function () {
+  it("should return no error for any result when test has no expectation", function () {
+    fc.assert(
+      fc.property(resultArb, function (result) {
+        assert.equals(checker.check(result, {}), []);
+      }),
+    );
+  });
+
+  it("should return no error when expected exit code equals actual exit code", function () {
+    fc.assert(
+      fc.property(fc.integer(), fc.boolean(), function (code, asString) {
+        const test = { exitcode: asString ? String(code) : code };
+        assert.equals(checker.check({ exitcode: code }, test), []);
+      }),
+    );
+  });
+
+  it("should return exactly one error when exit codes differ", function () {
+    fc.assert(
+      fc.property(fc.integer(), fc.integer(), function (actual, expect) {
+        fc.pre(actual !== expect);
+        const errors = checker.check({ exitcode: actual }, { exitcode: expect });
+        assert.equals(errors.length, 1);
+      }),
+    );
+  });
+
+  it("should return no error when expectations are the escaped actual values", function () {
+    fc.assert(
+      fc.property(resultArb, function (result) {
+        const test = {
+          exitcode: result.exitcode,
+          output: "^" + _escapeRegExp(result.output) + "$",
+          stdout: "^" + _escapeRegExp(result.stdout) + "$",
+          stderr: "^" + _escapeRegExp(result.stderr) + "$",
+        };
+        assert.equals(checker.check(result, test), []);
+      }),
+    );
+  });
+
+  it("should return at most one error per checked field for any result", function () {
+    fc.assert(
+      fc.property(resultArb, resultArb, function (result, other) {
+        const test = {
+          exitcode: other.exitcode,
+          output: _escapeRegExp(other.output),
+          stdout: _escapeRegExp(other.stdout),
+          stderr: _escapeRegExp(other.stderr),
+        };
+        const errors = checker.check(result, test);
+        assert.isTrue(errors.length <= 4);
+        errors.forEach(function (error) {
+          assert.isString(error);
+        });
+      }),
+    );
+  });
+});
