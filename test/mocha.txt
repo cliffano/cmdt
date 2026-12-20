@@ -65,8 +65,8 @@
   [32m  [32m✔[39m[0m[90m should not log directory when debug is disabled[0m
 
 [0m  html - render[0m
-  [32m  [32m✔[39m[0m[90m should produce the same markup structure whatever text the results contain[0m[31m (81ms)[0m
-  [32m  [32m✔[39m[0m[90m should render one collapsible section per test for any results[0m[33m (38ms)[0m
+  [32m  [32m✔[39m[0m[90m should produce the same markup structure whatever text the results contain[0m[33m (70ms)[0m
+  [32m  [32m✔[39m[0m[90m should render one collapsible section per test for any results[0m
 
 [0m  html - render[0m
   [32m  [32m✔[39m[0m[90m should render a complete html document with summary when there are results[0m
@@ -79,7 +79,7 @@
   [32m  [32m✔[39m[0m[90m should show signal as actual exit code when process is terminated by a signal[0m
   [32m  [32m✔[39m[0m[90m should show none as actual exit code when there is no exit code nor signal[0m
   [32m  [32m✔[39m[0m[90m should render failure without result and errors when they are missing[0m
-  [32m  [32m✔[39m[0m[90m should truncate output when it is longer than 65536 characters[0m[31m (1504ms)[0m
+  [32m  [32m✔[39m[0m[90m should truncate output when it is longer than 65536 characters[0m[31m (1244ms)[0m
   [32m  [32m✔[39m[0m[90m should show no tests message and zero duration when there are no results[0m
   [32m  [32m✔[39m[0m[90m should default date to now when date is not specified[0m
 
@@ -98,5 +98,5 @@
   [32m  [32m✔[39m[0m[90m should pass error to callback when a test item is null[0m
 
 
-[92m [0m[32m 63 passing[0m[90m (2s)[0m
+[92m [0m[32m 63 passing[0m[90m (1s)[0m
 

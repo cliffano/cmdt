@@ -1,4 +1,4 @@
-Using directory: .bob/test-integration/cmdt-1797732250299-3160
+Using directory: .bob/test-integration/cmdt-1797732510447-3070
 
 test-integration/examples.yml ......
 test-integration/failure.yml ..
