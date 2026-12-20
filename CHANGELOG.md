@@ -42,28 +42,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Set min node engine to >= 20.0.0
 
-## 1.0.0
+## 1.0.0 - 2016-08-09
 ### Changed
 - Set min node engine to >= 4.0.0
 
-## 0.1.4
+## 0.1.4 - 2015-06-21
 ### Added
 - Add build reports to readme
 
-## 0.1.3
+## 0.1.3 - 2014-11-10
 ### Added
 - Add fixture file support
 
-## 0.1.2
+## 0.1.2 - 2014-11-10
 ### Fixed
 - Fix undefined message on error logging
 
-## 0.1.1
+## 0.1.1 - 2014-03-22
 ### Fixed
 - Fix fixtures directories should be copied once per test file
 - Fix test result checking, test execution data is now stored per file per command
 
-## 0.1.0
+## 0.1.0 - 2014-03-18
 ### Added
 - Add parameter support for test commands
 - Add test execution directory to debug info
@@ -79,11 +79,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix test command execution error propagation
 - Fix failure debug should show up before summary
 
-## 0.0.5
+## 0.0.5 - 2013-10-15
 ### Fixed
 - Fix sample test file on README.
 
-## 0.0.4
+## 0.0.4 - 2013-10-15
 ### Added
 - Add init command
 
@@ -95,15 +95,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Command execution error no longer results in cmdt error
 - Log temporary directory on debug
 
-## 0.0.3
+## 0.0.3 - 2013-10-15
 ### Added
 - Sandbox test executions to a temporary directory
 - Add description field
 
-## 0.0.2
+## 0.0.2 - 2013-10-14
 ### Fixed
 - Fix undefined command due to incorrect command field
 
-## 0.0.1
+## 0.0.1 - 2013-10-14
 ### Added
 - Initial version
