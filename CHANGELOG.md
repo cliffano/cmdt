@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace Travis CI with GH Actions (CI, CodeQL, publish, release-major/minor/patch, upgrade-deps)
 - Upgrade jazz, mkdirp, rimraf, yaml-js to latest majors
 - Upgrade bagofcli to 3.x, read the `run` command's positional file/dir args via `args.args` instead of the old variadic-arguments convention
+- Replace rimraf with fs.rmSync
 
 ## 1.0.1 - 2025-08-09
 ### Changed

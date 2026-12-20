@@ -120,6 +120,13 @@ describe("cmdt - run", function () {
         "somebasedir/cmdt-0-" + process.pid + "/x.yml/fixturefile1",
       )
       .callsArgWith(2);
+    this.mockFs
+      .expects("rmSync")
+      .once()
+      .withExactArgs("somebasedir/cmdt-0-" + process.pid, {
+        recursive: true,
+        force: true,
+      });
 
     const cmdt = new Cmdt({
       baseDir: "somebasedir",
