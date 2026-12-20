@@ -1,7 +1,7 @@
-- command: cmdt init
+- command: node "{_env.INIT_CWD}/bin/cmdt.js" init
   output: Creating sample test files
 
 - description: Non-erronous commands should result in success
-  command: cmdt run success-nix.yml
+  command: node "{_env.INIT_CWD}/bin/cmdt.js" run success-nix.yml
   exitcode: 0
   output: 3 tests, 3 successes, 0 failure

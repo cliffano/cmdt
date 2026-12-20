@@ -1,7 +1,7 @@
-- command: cmdt init
+- command: node "{_env.INIT_CWD}/bin/cmdt.js" init
   output: Creating sample test files
 
 - description: Erronous commands should result in failure
-  command: cmdt run failure.yml
+  command: node "{_env.INIT_CWD}/bin/cmdt.js" run failure.yml
   exitcode: 1
   output: 1 test, 0 success, 1 failure
