@@ -1,0 +1,18 @@
+- params:
+    greeting: Hello
+    name: World
+
+- description: parameters are substituted into the command
+  command: echo "{greeting}, {name}!"
+  exitcode: 0
+  output: ^Hello, World!
+
+- description: environment variables are available under _env
+  command: echo "{_env.HOME}"
+  exitcode: 0
+  output: ^/
+
+- description: unknown placeholders and shell braces are left untouched
+  command: echo "{unknown}" | awk '{print $1}'
+  exitcode: 0
+  output: ^\{unknown\}

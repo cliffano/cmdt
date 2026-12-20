@@ -1,5 +1,12 @@
 
 [0m[0m
+[0m  checker - check[0m
+  [32m  [32m✔[39m[0m[90m should return no error for any result when test has no expectation[0m
+  [32m  [32m✔[39m[0m[90m should return no error when expected exit code equals actual exit code[0m
+  [32m  [32m✔[39m[0m[90m should return exactly one error when exit codes differ[0m
+  [32m  [32m✔[39m[0m[90m should return no error when expectations are the escaped actual values[0m
+  [32m  [32m✔[39m[0m[90m should return at most one error per checked field for any expectation[0m
+
 [0m  checker - _checkExitCode[0m
   [32m  [32m✔[39m[0m[90m should return error when test result exit code does not match expected exit code[0m
   [32m  [32m✔[39m[0m[90m should return no error when there is no expectation[0m
@@ -11,6 +18,14 @@
   [32m  [32m✔[39m[0m[90m should return no error when test result output exactly matches expected output[0m
   [32m  [32m✔[39m[0m[90m should return no error when test result output matches expected output regular expression[0m
 
+[0m  checker - _checkExitCode without exit code[0m
+  [32m  [32m✔[39m[0m[90m should return signal error when process is terminated by a signal[0m
+  [32m  [32m✔[39m[0m[90m should return no exit code error when process has no exit code and no signal[0m
+
+[0m  checker - __checkRegExp[0m
+  [32m  [32m✔[39m[0m[90m should return error instead of throwing when expected regexp is invalid[0m
+  [32m  [32m✔[39m[0m[90m should treat missing actual value as empty string when expectation is set[0m
+
 [0m  cli - exec[0m
   [32m  [32m✔[39m[0m[90m should contain commands with actions[0m
 
@@ -19,6 +34,8 @@
 
 [0m  cli - run[0m
   [32m  [32m✔[39m[0m[90m should execute test files and use number of failures as exit code[0m
+  [32m  [32m✔[39m[0m[90m should cap exit code at 255 when there are more than 255 failures[0m
+  [32m  [32m✔[39m[0m[90m should exit with error and not run tests when a test path does not exist[0m
 
 [0m  cmdt - init[0m
   [32m  [32m✔[39m[0m[90m should delegate to ncp ncp when initialising the project[0m
@@ -28,6 +45,9 @@
   [32m  [32m✔[39m[0m[90m should pass test loading error to callback[0m
   [32m  [32m✔[39m[0m[90m should pass error to callback on fixtures dir copying[0m
   [32m  [32m✔[39m[0m[90m should not clean up run directory when debug is true[0m
+  [32m  [32m✔[39m[0m[90m should write html report to file when html report is specified[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when html report cannot be written[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when html report directory cannot be created[0m
 
 [0m  cmdt - _exec[0m
   [32m  [32m✔[39m[0m[90m should register exit and stdout+stderr data event listeners[0m
@@ -44,14 +64,39 @@
   [32m  [32m✔[39m[0m[90m should log directory when debug is enabled[0m
   [32m  [32m✔[39m[0m[90m should not log directory when debug is disabled[0m
 
+[0m  html - render[0m
+  [32m  [32m✔[39m[0m[90m should produce the same markup structure whatever text the results contain[0m[33m (46ms)[0m
+  [32m  [32m✔[39m[0m[90m should render one collapsible section per test for any results[0m
+
+[0m  html - render[0m
+  [32m  [32m✔[39m[0m[90m should render a complete html document with summary when there are results[0m
+  [32m  [32m✔[39m[0m[90m should group tests by file in execution order with per file pass count[0m
+  [32m  [32m✔[39m[0m[90m should expand failed tests and list their errors when test fails[0m
+  [32m  [32m✔[39m[0m[90m should collapse passed tests without error list when test passes[0m
+  [32m  [32m✔[39m[0m[90m should use command as name when test has no description[0m
+  [32m  [32m✔[39m[0m[90m should escape html special characters when values contain markup[0m
+  [32m  [32m✔[39m[0m[90m should only show expected output fields which are set when rendering rows[0m
+  [32m  [32m✔[39m[0m[90m should show signal as actual exit code when process is terminated by a signal[0m
+  [32m  [32m✔[39m[0m[90m should show none as actual exit code when there is no exit code nor signal[0m
+  [32m  [32m✔[39m[0m[90m should render failure without result and errors when they are missing[0m
+  [32m  [32m✔[39m[0m[90m should truncate output when it is longer than 65536 characters[0m[31m (530ms)[0m
+  [32m  [32m✔[39m[0m[90m should show no tests message and zero duration when there are no results[0m
+  [32m  [32m✔[39m[0m[90m should default date to now when date is not specified[0m
+
 [0m  test - load[0m
   [32m  [32m✔[39m[0m[90m should add file info to test[0m
   [32m  [32m✔[39m[0m[90m should pass fixtures to callback if specified in test file[0m
   [32m  [32m✔[39m[0m[90m should pass empty tests array when test file is empty[0m
   [32m  [32m✔[39m[0m[90m should merge parameters into command[0m
   [32m  [32m✔[39m[0m[90m should merge environment variable parameters into command[0m
-  [32m  [32m✔[39m[0m[90m should replace parameter with blank when there is no associated parameter[0m
+  [32m  [32m✔[39m[0m[90m should leave placeholder untouched when there is no associated parameter[0m
+  [32m  [32m✔[39m[0m[90m should preserve shell braces syntax when command contains them[0m
+  [32m  [32m✔[39m[0m[90m should substitute number and boolean parameters when command uses them[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when test file is invalid yaml[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when test file is not a list[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when a test has no command[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when a test item is null[0m
 
 
-[92m [0m[32m 28 passing[0m[90m (56ms)[0m
+[92m [0m[32m 63 passing[0m[90m (658ms)[0m
 

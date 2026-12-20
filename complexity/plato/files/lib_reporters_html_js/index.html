@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Plato - lib/reporters/html.js</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="">
+  <meta name="author" content="">
+
+  <!--[if lt IE 9]>
+  <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+  <![endif]-->
+
+  <link href="../../assets/css/vendor/morris.css" rel="stylesheet">
+  <link href="../../assets/css/vendor/bootstrap.css" rel="stylesheet">
+  <link href="../../assets/css/vendor/font-awesome.css" rel="stylesheet">
+  <link href="../../assets/css/vendor/codemirror.css" rel="stylesheet">
+  <link href="../../assets/css/plato.css" rel="stylesheet">
+  <link href="../../assets/css/plato-file.css" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="navbar navbar-fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="http://github.com/es-analysis/plato">Plato on Github</a>
+    <ul class="nav navbar-nav">
+      <li>
+        <a href="../../index.html">Report Home</a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="jumbotron">
+  <div class="container">
+    <h1>lib/reporters/html.js</h1>
+  </div>
+</div>
+
+<div class="container aggregate-stats">
+  <div class="row">
+    <div class="col-md-6">
+      <h2 class="header">Maintainability <a href="http://blogs.msdn.com/b/codeanalysis/archive/2007/11/20/maintainability-index-range-and-meaning.aspx"><i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="A value between 0 and 100 that represents the relative ease of maintaining the code. A high value means better maintainability." data-original-title="Maintainability Index"  data-container="body"></i></a></h2>
+      <p class="stat">73.82</p>
+    </div>
+    <div class="col-md-6">
+      <h2 class="header">Lines of code <i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="Source Lines of Code / Logical Lines of Code" data-original-title="SLOC/LSLOC" data-container="body"></i></h2>
+      <p class="stat">293</p>
+    </div>
+  </div>
+  <div class="row historical">
+    <div class="col-md-6">
+      <p id="chart_historical_maint" class="chart"></p>
+    </div>
+    <div class="col-md-6">
+      <p id="chart_historical_sloc" class="chart"></p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <h2 class="header">Difficulty  <a href="http://en.wikipedia.org/wiki/Halstead_complexity_measures"><i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="The difficulty measure is related to the difficulty of the program to write or understand." data-original-title="Difficulty" data-container="body"></i></a></h2>
+      <p class="stat">30.85</p>
+    </div>
+    <div class="col-md-6">
+      <h2 class="header">Estimated Errors  <a href="http://en.wikipedia.org/wiki/Halstead_complexity_measures"><i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="Halstead's delivered bugs is an estimate for the number of errors in the implementation." data-original-title="Delivered Bugs" data-container="body"></i></a></h2>
+      <p class="stat">1.46</p>
+    </div>
+  </div>
+</div>
+
+<div class="container charts">
+  <div class="row">
+    <h2 class="header">Function weight</h2>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <h3 class="chart-header">By Complexity <a href="http://en.wikipedia.org/wiki/Cyclomatic_complexity"><i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="This metric counts the number of distinct paths through a block of code. Lower values are better." data-original-title="Cyclomatic Complexity" data-container="body"></i></a></h3>
+      <div id="fn-by-complexity" class="stat"></div>
+    </div>
+    <div class="col-md-6">
+      <h3 class="chart-header">By SLOC  <i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="Source Lines of Code / Logical Lines of Code" data-original-title="SLOC/LSLOC" data-container="body"></i></h3>
+      <div id="fn-by-sloc" class="stat"></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="row">
+    <textarea id="file-source" class="col-md-12">&quot;use strict&quot;;
+/**
+ * HTML reporter, renders test results as a self-contained HTML report.
+ *
+ * @module reporters/html
+ */
+import util from &quot;util&quot;;
+
+const MAX_TEXT_LENGTH = 65536;
+const OUTPUT_FIELDS = [&quot;output&quot;, &quot;stdout&quot;, &quot;stderr&quot;];
+const ENTITIES = {
+  &quot;&amp;&quot;: &quot;&amp;amp;&quot;,
+  &quot;&lt;&quot;: &quot;&amp;lt;&quot;,
+  &quot;&gt;&quot;: &quot;&amp;gt;&quot;,
+  &#039;&quot;&#039;: &quot;&amp;quot;&quot;,
+  &quot;&#039;&quot;: &quot;&amp;#39;&quot;,
+};
+
+const STYLE = `
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --text: #1f2328; --muted: #656d76;
+  --border: #d8dee4; --code: #f1f3f5;
+  --pass: #1a7f37; --pass-bg: #dafbe1; --fail: #cf222e; --fail-bg: #ffebe9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --panel: #161b22; --text: #e6edf3; --muted: #8d96a0;
+    --border: #30363d; --code: #1f242c;
+    --pass: #3fb950; --pass-bg: #12261e; --fail: #f85149; --fail-bg: #2d1517;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 2rem; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;
+}
+main { max-width: 64rem; margin: 0 auto; }
+h1 { margin: 0 0 0.25rem; font-size: 1.6rem; }
+h2 { margin: 2rem 0 0.75rem; font-size: 1.1rem; word-break: break-all; }
+.meta { color: var(--muted); margin: 0 0 1.5rem; }
+.summary { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.stat {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.75rem 1.25rem; min-width: 8rem;
+}
+.stat .value { display: block; font-size: 1.6rem; font-weight: 600; }
+.stat .label { color: var(--muted); font-size: 0.85rem; }
+.stat.pass .value { color: var(--pass); }
+.stat.fail .value { color: var(--fail); }
+details {
+  background: var(--panel); border: 1px solid var(--border);
+  border-left: 4px solid var(--pass); border-radius: 6px; margin: 0 0 0.5rem;
+}
+details.fail { border-left-color: var(--fail); }
+summary {
+  cursor: pointer; padding: 0.6rem 0.9rem; display: flex; gap: 0.75rem;
+  align-items: baseline;
+}
+summary .name { word-break: break-word; }
+.badge {
+  flex: none; font-size: 0.75rem; font-weight: 600; padding: 0.1rem 0.5rem;
+  border-radius: 999px; color: var(--pass); background: var(--pass-bg);
+}
+.fail .badge { color: var(--fail); background: var(--fail-bg); }
+.body { padding: 0 0.9rem 0.9rem; }
+.errors { margin: 0 0 0.75rem; padding-left: 1.25rem; color: var(--fail); }
+table { width: 100%; border-collapse: collapse; margin: 0 0 0.75rem; }
+th, td {
+  text-align: left; vertical-align: top; padding: 0.4rem 0.5rem;
+  border-top: 1px solid var(--border);
+}
+th { color: var(--muted); font-weight: 500; width: 7rem; }
+thead th { border-top: none; }
+pre {
+  margin: 0; padding: 0.4rem 0.5rem; background: var(--code);
+  border-radius: 4px; white-space: pre-wrap; word-break: break-all;
+  font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.empty { color: var(--muted); font-style: italic; }
+`;
+
+/**
+ * Escape text for safe inclusion in HTML content and attribute values.
+ *
+ * @private
+ * @param {*} text - value to escape, converted to string
+ * @return {String} escaped text
+ */
+function _escape(text) {
+  return String(text).replace(/[&amp;&lt;&gt;&quot;&#039;]/g, function (char) {
+    return ENTITIES[char];
+  });
+}
+
+/**
+ * Render a value as a preformatted block, truncating very long text and
+ * marking empty or missing values.
+ *
+ * @private
+ * @param {*} value - value to render
+ * @return {String} HTML fragment
+ */
+function _pre(value) {
+  if (value === undefined || value === null || value === &quot;&quot;) {
+    return &#039;&lt;span class=&quot;empty&quot;&gt;(none)&lt;/span&gt;&#039;;
+  }
+  let text = String(value);
+  let note = &quot;&quot;;
+  if (text.length &gt; MAX_TEXT_LENGTH) {
+    note = util.format(
+      &#039;\n&lt;span class=&quot;empty&quot;&gt;… truncated, %d characters in total&lt;/span&gt;&#039;,
+      text.length,
+    );
+    text = text.slice(0, MAX_TEXT_LENGTH);
+  }
+  return &quot;&lt;pre&gt;&quot; + _escape(text) + note + &quot;&lt;/pre&gt;&quot;;
+}
+
+/**
+ * Render the actual exit code, or the signal when the process was terminated
+ * by one.
+ *
+ * @private
+ * @param {Object} result - command execution result
+ * @return {String} HTML fragment
+ */
+function _actualExitCode(result) {
+  if (typeof result.exitcode === &quot;number&quot;) {
+    return _pre(result.exitcode);
+  }
+  return result.signal ? _pre(&quot;signal &quot; + result.signal) : _pre();
+}
+
+/**
+ * Render a single test as a collapsible section. Failed tests are expanded.
+ *
+ * @private
+ * @param {Object} entry - test entry with status, test, result, and errors
+ * @return {String} HTML fragment
+ */
+function _renderTest(entry) {
+  const failed = entry.status === &quot;failure&quot;;
+  const test = entry.test;
+  const result = entry.result || {};
+  const name = test.description || test.command;
+
+  const rows = [
+    util.format(
+      &quot;&lt;tr&gt;&lt;th&gt;exit code&lt;/th&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;,
+      test.exitcode === undefined ? _pre() : _pre(test.exitcode),
+      _actualExitCode(result),
+    ),
+  ];
+  OUTPUT_FIELDS.forEach(function (field) {
+    if (test[field] !== undefined) {
+      rows.push(
+        util.format(
+          &quot;&lt;tr&gt;&lt;th&gt;%s&lt;/th&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;&quot;,
+          field,
+          _pre(test[field]),
+          _pre(result[field]),
+        ),
+      );
+    }
+  });
+
+  const errors = failed
+    ? &#039;&lt;ul class=&quot;errors&quot;&gt;&#039; +
+      (entry.errors || [])
+        .map(function (error) {
+          return &quot;&lt;li&gt;&quot; + _escape(error) + &quot;&lt;/li&gt;&quot;;
+        })
+        .join(&quot;&quot;) +
+      &quot;&lt;/ul&gt;&quot;
+    : &quot;&quot;;
+
+  return (
+    util.format(
+      &#039;&lt;details class=&quot;%s&quot;%s&gt;&lt;summary&gt;&lt;span class=&quot;badge&quot;&gt;%s&lt;/span&gt;&#039; +
+        &#039;&lt;span class=&quot;name&quot;&gt;%s&lt;/span&gt;&lt;/summary&gt;&lt;div class=&quot;body&quot;&gt;&#039;,
+      failed ? &quot;fail&quot; : &quot;pass&quot;,
+      failed ? &quot; open&quot; : &quot;&quot;,
+      failed ? &quot;FAIL&quot; : &quot;PASS&quot;,
+      _escape(name),
+    ) +
+    errors +
+    &quot;&lt;table&gt;&lt;tbody&gt;&quot; +
+    &#039;&lt;tr&gt;&lt;th&gt;command&lt;/th&gt;&lt;td colspan=&quot;2&quot;&gt;&#039; +
+    _pre(test.command) +
+    &quot;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&quot; +
+    &quot;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;expected&lt;/th&gt;&lt;th&gt;actual&lt;/th&gt;&lt;/tr&gt;&quot; +
+    &quot;&lt;/thead&gt;&lt;tbody&gt;&quot; +
+    rows.join(&quot;&quot;) +
+    &quot;&lt;/tbody&gt;&lt;/table&gt;&quot; +
+    &quot;&lt;table&gt;&lt;tbody&gt;&lt;tr&gt;&lt;th&gt;output&lt;/th&gt;&lt;td&gt;&quot; +
+    _pre(result.output) +
+    &quot;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&quot; +
+    &quot;&lt;/div&gt;&lt;/details&gt;&quot;
+  );
+}
+
+/**
+ * Render a summary statistic card.
+ *
+ * @private
+ * @param {String} className - CSS class name of the card
+ * @param {*} value - statistic value
+ * @param {String} label - statistic label
+ * @return {String} HTML fragment
+ */
+function _stat(className, value, label) {
+  return util.format(
+    &#039;&lt;div class=&quot;stat %s&quot;&gt;&lt;span class=&quot;value&quot;&gt;%s&lt;/span&gt;&#039; +
+      &#039;&lt;span class=&quot;label&quot;&gt;%s&lt;/span&gt;&lt;/div&gt;&#039;,
+    className,
+    _escape(value),
+    label,
+  );
+}
+
+/**
+ * Render test results as a self-contained HTML report.
+ *
+ * @param {Object} report - report data
+ * @param {Array} report.results - test entries in execution order, each with
+ * status (&quot;success&quot; or &quot;failure&quot;), test, result, and errors
+ * @param {Number} [report.duration] - run duration in milliseconds
+ * @param {Date} [report.date] - when the run finished
+ * @return {String} HTML document
+ */
+function render(report) {
+  const results = report.results || [];
+  const failures = results.filter(function (entry) {
+    return entry.status === &quot;failure&quot;;
+  }).length;
+  const date = report.date || new Date();
+
+  const files = new Map();
+  results.forEach(function (entry) {
+    const file = entry.test.file;
+    if (!files.has(file)) {
+      files.set(file, []);
+    }
+    files.get(file).push(entry);
+  });
+
+  const sections = [];
+  files.forEach(function (entries, file) {
+    const fileFailures = entries.filter(function (entry) {
+      return entry.status === &quot;failure&quot;;
+    }).length;
+    sections.push(
+      util.format(
+        &quot;&lt;section&gt;&lt;h2&gt;%s &lt;small&gt;(%d/%d passed)&lt;/small&gt;&lt;/h2&gt;%s&lt;/section&gt;&quot;,
+        _escape(file),
+        entries.length - fileFailures,
+        entries.length,
+        entries.map(_renderTest).join(&quot;&quot;),
+      ),
+    );
+  });
+
+  return (
+    &quot;&lt;!DOCTYPE html&gt;\n&quot; +
+    &#039;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&#039; +
+    &#039;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&#039; +
+    &quot;&lt;title&gt;Cmdt Test Report&lt;/title&gt;&lt;style&gt;&quot; +
+    STYLE +
+    &quot;&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&quot; +
+    &quot;&lt;h1&gt;Cmdt Test Report&lt;/h1&gt;&quot; +
+    util.format(
+      &#039;&lt;p class=&quot;meta&quot;&gt;%s · %s&lt;/p&gt;&#039;,
+      _escape(date.toISOString()),
+      failures === 0 ? &quot;all tests passed&quot; : &quot;some tests failed&quot;,
+    ) +
+    &#039;&lt;div class=&quot;summary&quot;&gt;&#039; +
+    _stat(&quot;&quot;, results.length, &quot;tests&quot;) +
+    _stat(&quot;pass&quot;, results.length - failures, &quot;passed&quot;) +
+    _stat(&quot;fail&quot;, failures, &quot;failed&quot;) +
+    _stat(&quot;&quot;, ((report.duration || 0) / 1000).toFixed(2) + &quot;s&quot;, &quot;duration&quot;) +
+    &quot;&lt;/div&gt;&quot; +
+    (sections.length &gt; 0
+      ? sections.join(&quot;&quot;)
+      : &#039;&lt;p class=&quot;empty&quot;&gt;No tests were run.&lt;/p&gt;&#039;) +
+    &quot;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;\n&quot;
+  );
+}
+
+const exports = {
+  render: render,
+};
+
+export { exports as default };</textarea>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <p>.</p>
+  </div>
+</footer>
+
+<script type="text/html" id="complexity-popover-template">
+  <div class="complexity-notice">
+    Complexity : {{ cyclomatic }} <br>
+    Length : {{ halstead.length }} <br>
+    Difficulty : {{ halstead.difficulty.toFixed(2) }} <br>
+    Est # bugs : {{ halstead.bugs.toFixed(2) }}<br>
+  </div>
+</script>
+
+<script type="text/javascript" src="../../assets/scripts/bundles/core-bundle.js"></script>
+<script type="text/javascript" src="../../assets/scripts/bundles/codemirror.js"></script>
+<script type="text/javascript" src="../../assets/scripts/codemirror.markpopovertext.js"></script>
+<script type="text/javascript" src="report.js"></script>
+<script type="text/javascript" src="report.history.js"></script>
+<script type="text/javascript" src="../../assets/scripts/plato-file.js"></script>
+</body>
+</html>

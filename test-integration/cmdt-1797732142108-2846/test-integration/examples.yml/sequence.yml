@@ -1,0 +1,10 @@
+# Tests in the same file run in order and share one directory,
+# so a test can use files created by an earlier test.
+- description: create a file
+  command: echo "some content" > shared.txt
+  exitcode: 0
+
+- description: a later test can read the file
+  command: cat shared.txt
+  exitcode: 0
+  output: ^some content

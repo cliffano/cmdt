@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cmdt Test Report</title><style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --text: #1f2328; --muted: #656d76;
+  --border: #d8dee4; --code: #f1f3f5;
+  --pass: #1a7f37; --pass-bg: #dafbe1; --fail: #cf222e; --fail-bg: #ffebe9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --panel: #161b22; --text: #e6edf3; --muted: #8d96a0;
+    --border: #30363d; --code: #1f242c;
+    --pass: #3fb950; --pass-bg: #12261e; --fail: #f85149; --fail-bg: #2d1517;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 2rem; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 64rem; margin: 0 auto; }
+h1 { margin: 0 0 0.25rem; font-size: 1.6rem; }
+h2 { margin: 2rem 0 0.75rem; font-size: 1.1rem; word-break: break-all; }
+.meta { color: var(--muted); margin: 0 0 1.5rem; }
+.summary { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.stat {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.75rem 1.25rem; min-width: 8rem;
+}
+.stat .value { display: block; font-size: 1.6rem; font-weight: 600; }
+.stat .label { color: var(--muted); font-size: 0.85rem; }
+.stat.pass .value { color: var(--pass); }
+.stat.fail .value { color: var(--fail); }
+details {
+  background: var(--panel); border: 1px solid var(--border);
+  border-left: 4px solid var(--pass); border-radius: 6px; margin: 0 0 0.5rem;
+}
+details.fail { border-left-color: var(--fail); }
+summary {
+  cursor: pointer; padding: 0.6rem 0.9rem; display: flex; gap: 0.75rem;
+  align-items: baseline;
+}
+summary .name { word-break: break-word; }
+.badge {
+  flex: none; font-size: 0.75rem; font-weight: 600; padding: 0.1rem 0.5rem;
+  border-radius: 999px; color: var(--pass); background: var(--pass-bg);
+}
+.fail .badge { color: var(--fail); background: var(--fail-bg); }
+.body { padding: 0 0.9rem 0.9rem; }
+.errors { margin: 0 0 0.75rem; padding-left: 1.25rem; color: var(--fail); }
+table { width: 100%; border-collapse: collapse; margin: 0 0 0.75rem; }
+th, td {
+  text-align: left; vertical-align: top; padding: 0.4rem 0.5rem;
+  border-top: 1px solid var(--border);
+}
+th { color: var(--muted); font-weight: 500; width: 7rem; }
+thead th { border-top: none; }
+pre {
+  margin: 0; padding: 0.4rem 0.5rem; background: var(--code);
+  border-radius: 4px; white-space: pre-wrap; word-break: break-all;
+  font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.empty { color: var(--muted); font-style: italic; }
+</style></head><body><main><h1>Cmdt Test Report</h1><p class="meta">2026-12-20T02:02:23.008Z · all tests passed</p><div class="summary"><div class="stat "><span class="value">2</span><span class="label">tests</span></div><div class="stat pass"><span class="value">2</span><span class="label">passed</span></div><div class="stat fail"><span class="value">0</span><span class="label">failed</span></div><div class="stat "><span class="value">0.01s</span><span class="label">duration</span></div></div><section><h2>sequence.yml <small>(2/2 passed)</small></h2><details class="pass"><summary><span class="badge">PASS</span><span class="name">create a file</span></summary><div class="body"><table><tbody><tr><th>command</th><td colspan="2"><pre>echo &quot;some content&quot; &gt; shared.txt</pre></td></tr></tbody></table><table><thead><tr><th></th><th>expected</th><th>actual</th></tr></thead><tbody><tr><th>exit code</th><td><pre>0</pre></td><td><pre>0</pre></td></tr></tbody></table><table><tbody><tr><th>output</th><td><span class="empty">(none)</span></td></tr></tbody></table></div></details><details class="pass"><summary><span class="badge">PASS</span><span class="name">a later test can read the file</span></summary><div class="body"><table><tbody><tr><th>command</th><td colspan="2"><pre>cat shared.txt</pre></td></tr></tbody></table><table><thead><tr><th></th><th>expected</th><th>actual</th></tr></thead><tbody><tr><th>exit code</th><td><pre>0</pre></td><td><pre>0</pre></td></tr><tr><th>output</th><td><pre>^some content</pre></td><td><pre>some content
+</pre></td></tr></tbody></table><table><tbody><tr><th>output</th><td><pre>some content
+</pre></td></tr></tbody></table></div></details></section></main></body></html>

@@ -1,5 +1,6 @@
-Using directory: .bob/test-integration/cmdt-1797728724291-3071
+Using directory: .bob/test-integration/cmdt-1797732142108-2846
 
+test-integration/examples.yml ......
 test-integration/failure.yml ..
 test-integration/success-nix.yml ..
-4 tests, 4 successes, 0 failure
+10 tests, 10 successes, 0 failure

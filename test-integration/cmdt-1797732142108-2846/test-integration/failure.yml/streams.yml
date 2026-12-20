@@ -1,0 +1,16 @@
+# stdout and stderr are checked separately, output checks both combined.
+- description: stdout and stderr can be checked separately
+  command: printf "to stdout"; printf "to stderr" >&2
+  exitcode: 0
+  stdout: ^to stdout$
+  stderr: ^to stderr$
+
+- description: output includes stderr
+  command: echo "from stderr" >&2
+  output: from stderr
+  stdout: ^$
+
+# Output is not trimmed, so $ has to allow for echo's trailing newline.
+- description: trailing newline is part of the output
+  command: echo hello
+  stdout: ^hello\n$

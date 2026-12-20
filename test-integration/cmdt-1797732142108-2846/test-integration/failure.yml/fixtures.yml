@@ -1,0 +1,15 @@
+# Fixture paths are relative to the directory where cmdt is run.
+# A directory fixture copies its contents, a file fixture copies the file.
+- fixtures:
+    - fixtures/data
+    - fixtures/notes.txt
+
+- description: files inside a directory fixture are copied
+  command: cat greeting.txt
+  exitcode: 0
+  output: ^Hello from a fixture
+
+- description: file fixtures are copied
+  command: cat notes.txt
+  exitcode: 0
+  output: ^Some notes
