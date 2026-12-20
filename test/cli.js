@@ -67,13 +67,21 @@ describe("cli - run", function () {
     // bagofcli exit because _run exit is mocked in this test and hence it doesn't exit immediately and fallback to bagofcli exit
     this.mockProcess.expects("exit").once().withExactArgs(0);
     sinon.stub(bag, "command").value(function (base, actions) {
-      actions.commands.run.action({ args: ["sometest.yml", "somedir"] });
+      actions.commands.run.action({
+        args: ["sometest.yml", "somedir"],
+        debug: true,
+        baseDir: "somebasedir",
+        htmlReport: "somereport.html",
+      });
     });
     this.mockBag
       .expects("files")
       .withExactArgs(["sometest.yml", "somedir"], { match: "\\.ya?ml$" })
       .returns(["sometest.yml", "somedir/someothertest.yml"]);
     sinon.stub(Cmdt.prototype, "run").callsFake(function (files, cb) {
+      assert.equals(this.opts.htmlReport, "somereport.html");
+      assert.equals(this.opts.baseDir, "somebasedir");
+      assert.isTrue(this.opts.debug);
       assert.equals(files.length, 2);
       assert.equals(files[0], "sometest.yml");
       assert.equals(files[1], "somedir/someothertest.yml");

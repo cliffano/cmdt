@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add fast-check property-based tests for checker
 - Add streams, params, fixtures, and sequence examples
 - Add support for .yaml test files
+- Add HTML reporter, enabled via `run --html-report <file>` option
 
 ### Changed
 - Change module type to ESM

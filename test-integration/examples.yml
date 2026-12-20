@@ -20,3 +20,8 @@
   command: node "{_env.INIT_CWD}/bin/cmdt.js" run sequence.yml
   exitcode: 0
   output: 2 tests, 2 successes, 0 failure
+
+- description: HTML report should be written when html report option is specified
+  command: node "{_env.INIT_CWD}/bin/cmdt.js" run --html-report reports/cmdt.html sequence.yml && grep -o "<details" reports/cmdt.html | grep -c .
+  exitcode: 0
+  stdout: 2 successes, 0 failure(.|\n)*\n2\n$

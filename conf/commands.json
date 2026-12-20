@@ -7,10 +7,12 @@
       "desc": "Execute test files",
       "options": [
         { "arg": "-d, --debug", "desc": "Display debug info on failing tests and keep execution directory, default: false" },
-        { "arg": "-b, --base-dir <baseDir>", "desc": "Base directory where commands will be executed, default: os.tempdir() "}
+        { "arg": "-b, --base-dir <baseDir>", "desc": "Base directory where commands will be executed, default: os.tempdir() "},
+        { "arg": "--html-report <htmlReport>", "desc": "Write an HTML report of the test results to the specified file, default: no HTML report" }
       ],
       "examples": [
-        "cmdt run test1.cmdt test2.cmdt test3.cmdt"
+        "cmdt run test1.yml test2.yml test3.yml",
+        "cmdt run --html-report report.html test/"
       ]
     }
   }

@@ -282,6 +282,96 @@ describe("cmdt - run", function () {
       done();
     });
   });
+
+  function expectRunWithoutTests(self) {
+    self.mockReporter
+      .expects("emit")
+      .withArgs("dir", false, "somebasedir/cmdt-0-" + process.pid);
+    self.mockReporter.expects("emit").withExactArgs("segment", "x.yml");
+    self.mockReporter.expects("emit").withExactArgs("end", false);
+    self.mockMkdirp
+      .expects("sync")
+      .withExactArgs("somebasedir/cmdt-0-" + process.pid);
+    self.mockMkdirp
+      .expects("sync")
+      .withExactArgs("somebasedir/cmdt-0-" + process.pid + "/x.yml");
+    self.mockTest
+      .expects("load")
+      .withArgs("x.yml")
+      .callsArgWith(1, null, [], []);
+    self.mockFs
+      .expects("rmSync")
+      .once()
+      .withExactArgs("somebasedir/cmdt-0-" + process.pid, {
+        recursive: true,
+        force: true,
+      });
+  }
+
+  it("should write html report to file when html report is specified", function (done) {
+    expectRunWithoutTests(this);
+    this.mockMkdirp.expects("sync").withExactArgs("some/reports");
+    this.mockFs
+      .expects("writeFile")
+      .once()
+      .withArgs(
+        "some/reports/cmdt.html",
+        sinon.match(/^<!DOCTYPE html>[\s\S]*No tests were run\./),
+      )
+      .callsArgWith(2, null);
+
+    const cmdt = new Cmdt({
+      baseDir: "somebasedir",
+      debug: false,
+      htmlReport: "some/reports/cmdt.html",
+    });
+
+    cmdt.run(["x.yml"], function (err, result) {
+      assert.isNull(err);
+      assert.isObject(result.successes);
+      assert.isObject(result.failures);
+      done();
+    });
+  });
+
+  it("should pass error to callback when html report cannot be written", function (done) {
+    expectRunWithoutTests(this);
+    this.mockMkdirp.expects("sync").withExactArgs("some/reports");
+    this.mockFs
+      .expects("writeFile")
+      .once()
+      .callsArgWith(2, new Error("some write error"));
+
+    const cmdt = new Cmdt({
+      baseDir: "somebasedir",
+      debug: false,
+      htmlReport: "some/reports/cmdt.html",
+    });
+
+    cmdt.run(["x.yml"], function (err) {
+      assert.equals(err.message, "some write error");
+      done();
+    });
+  });
+
+  it("should pass error to callback when html report directory cannot be created", function (done) {
+    expectRunWithoutTests(this);
+    this.mockMkdirp
+      .expects("sync")
+      .withExactArgs("some/reports")
+      .throws(new Error("some mkdir error"));
+
+    const cmdt = new Cmdt({
+      baseDir: "somebasedir",
+      debug: false,
+      htmlReport: "some/reports/cmdt.html",
+    });
+
+    cmdt.run(["x.yml"], function (err) {
+      assert.equals(err.message, "some mkdir error");
+      done();
+    });
+  });
 });
 
 describe("cmdt - _exec", function () {
@@ -371,7 +461,13 @@ describe("cmdt - _testCb", function () {
       exitcode: 0,
       output: "someoutput",
     };
-    cmdt._testCb(test, done)();
+    cmdt._testCb(test, function () {
+      assert.equals(cmdt._results.length, 1);
+      assert.equals(cmdt._results[0].status, "success");
+      assert.equals(cmdt._results[0].test, test);
+      assert.equals(cmdt._results[0].errors, []);
+      done();
+    })();
   });
 
   it("should emit failure to reporter when there is an error", function (done) {
@@ -399,6 +495,13 @@ describe("cmdt - _testCb", function () {
       exitcode: 0,
       output: "someoutput",
     };
-    cmdt._testCb(test, done)();
+    cmdt._testCb(test, function () {
+      assert.equals(cmdt._results.length, 1);
+      assert.equals(cmdt._results[0].status, "failure");
+      assert.equals(cmdt._results[0].errors, [
+        "Output: 'someoutput' does not match expected regexp 'someotheroutput'",
+      ]);
+      done();
+    })();
   });
 });

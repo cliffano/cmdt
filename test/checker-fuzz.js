@@ -1,5 +1,5 @@
 "use strict";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import referee from "@sinonjs/referee";
 import checker from "../lib/checker.js";
 const assert = referee.assert;
@@ -45,7 +45,10 @@ describe("checker - check", function () {
     fc.assert(
       fc.property(fc.integer(), fc.integer(), function (actual, expect) {
         fc.pre(actual !== expect);
-        const errors = checker.check({ exitcode: actual }, { exitcode: expect });
+        const errors = checker.check(
+          { exitcode: actual },
+          { exitcode: expect },
+        );
         assert.equals(errors.length, 1);
       }),
     );

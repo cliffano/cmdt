@@ -58,6 +58,14 @@ Run commands in a different base directory instead of the operating system's tem
 cmdt run --base-dir <base_dir> <file>.yml
 ```
 
+Write an HTML report of the test results, in addition to the console output. The report is a single self-contained file, and its parent directory is created when it doesn't exist:
+
+```bash
+cmdt run --html-report <report_file>.html <file>.yml <dir>
+```
+
+The report shows a summary of the run, and each test grouped by test file, with its command, expected and actual exit code and output, and the errors of failed tests. Failed tests are expanded, passed tests are collapsed.
+
 Show help guide:
 
 ```bash
@@ -184,6 +192,7 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 | [params.yml](examples/params.yml) | parameters and environment variables |
 | [fixtures.yml](examples/fixtures.yml) | copying fixture files and directories |
 | [sequence.yml](examples/sequence.yml) | tests sharing a directory, in order |
+| [html-report.sh](examples/html-report.sh) | running tests with an HTML report, `bash html-report.sh [report_file]` |
 
 ## Screenshots
 
