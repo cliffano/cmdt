@@ -17,9 +17,10 @@ describe("cmdt - init", function () {
   });
 
   it("should delegate to ncp ncp when initialising the project", function (done) {
-    sinon.stub(ncp, "ncp").callsFake(function (source, dest, cb) {
+    sinon.stub(ncp, "ncp").callsFake(function (source, dest, opts, cb) {
       assert.isTrue(source.match(/.+\/examples$/).length === 1);
       assert.equals(dest, ".");
+      assert.equals(opts, { clobber: false });
       cb();
     });
     const cmdt = new Cmdt();
@@ -164,6 +165,14 @@ describe("cmdt - run", function () {
       .withArgs("y.yml")
       .callsArgWith(1, new Error("some error"));
 
+    this.mockFs
+      .expects("rmSync")
+      .once()
+      .withExactArgs("somebasedir/cmdt-0-" + process.pid, {
+        recursive: true,
+        force: true,
+      });
+
     const cmdt = new Cmdt({
       baseDir: "somebasedir",
       debug: false,
@@ -214,6 +223,14 @@ describe("cmdt - run", function () {
       .expects("copy")
       .withArgs("fixturedir2", "somebasedir/cmdt-0-" + process.pid + "/x.yml")
       .callsArgWith(2, new Error("some error"));
+
+    this.mockFs
+      .expects("rmSync")
+      .once()
+      .withExactArgs("somebasedir/cmdt-0-" + process.pid, {
+        recursive: true,
+        force: true,
+      });
 
     const cmdt = new Cmdt({
       baseDir: "somebasedir",
@@ -281,7 +298,7 @@ describe("cmdt - _exec", function () {
     const mockExec = {
       on: function (event, cb) {
         assert.equals(event, "exit");
-        cb(0);
+        cb(null, "SIGTERM");
       },
       stdout: {
         on: function (event, cb) {
@@ -299,7 +316,7 @@ describe("cmdt - _exec", function () {
 
     this.mockChild
       .expects("exec")
-      .withArgs("whoami", { cwd: "sometestdir" })
+      .withArgs("whoami", { cwd: "sometestdir", maxBuffer: Infinity })
       .returns(mockExec);
 
     const cmdt = new Cmdt({
@@ -315,6 +332,8 @@ describe("cmdt - _exec", function () {
     );
     assert.equals(cmdt._execData["0-file1.yml"].stdout, "somestdoutdata");
     assert.equals(cmdt._execData["0-file1.yml"].stderr, "somestderrdata");
+    assert.isNull(cmdt._execData["0-file1.yml"].exitcode);
+    assert.equals(cmdt._execData["0-file1.yml"].signal, "SIGTERM");
   });
 });
 

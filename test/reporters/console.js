@@ -68,6 +68,7 @@ describe("console - _success _failure _end", function () {
         file: "failure1.yml",
         dir: "failuredir1",
         command: "failurecommand1",
+        exitcode: 0,
         output: "expectedfailureoutput1",
       },
       { exitcode: 10, output: "failureoutput1" },
@@ -96,6 +97,10 @@ describe("console - _success _failure _end", function () {
     this.mockConsole
       .expects("error")
       .withExactArgs("exec dir: %s\n".grey, "failuredir1");
+    // exit code debug line is displayed even when expected exit code is 0
+    this.mockConsole
+      .expects("error")
+      .withExactArgs("%s: %s\n".grey, "exitcode", 10);
     this.mockConsole
       .expects("error")
       .withExactArgs("%s: %s\n".grey, "output", "failureoutput1");

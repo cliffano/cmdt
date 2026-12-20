@@ -60,3 +60,43 @@ describe("checker - _checkOutput", function () {
     assert.equals(errors.length, 0);
   });
 });
+
+describe("checker - _checkExitCode without exit code", function () {
+  it("should return signal error when process is terminated by a signal", function () {
+    const result = { exitcode: null, signal: "SIGTERM" };
+    const test = { exitcode: 0 };
+    const errors = checker.check(result, test);
+    assert.equals(errors, [
+      "Process terminated by signal SIGTERM, expected exit code 0",
+    ]);
+  });
+
+  it("should return no exit code error when process has no exit code and no signal", function () {
+    const result = { exitcode: undefined };
+    const test = { exitcode: "2" };
+    const errors = checker.check(result, test);
+    assert.equals(errors, ["No exit code, expected exit code 2"]);
+  });
+});
+
+describe("checker - __checkRegExp", function () {
+  it("should return error instead of throwing when expected regexp is invalid", function () {
+    const result = { output: "Hello world", stderr: "" };
+    const test = { output: "(", stderr: "[" };
+    const errors = checker.check(result, test);
+    assert.equals(errors.length, 2);
+    assert.isTrue(
+      errors[0].startsWith("Output: invalid expected regexp '(' - "),
+    );
+    assert.isTrue(errors[1].startsWith("Stderr: invalid expected regexp '['"));
+  });
+
+  it("should treat missing actual value as empty string when expectation is set", function () {
+    const result = {};
+    const test = { stdout: "^$", stderr: "something" };
+    const errors = checker.check(result, test);
+    assert.equals(errors, [
+      "Stderr: '' does not match expected regexp 'something'",
+    ]);
+  });
+});

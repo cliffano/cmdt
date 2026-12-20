@@ -65,14 +65,15 @@ describe("checker - check", function () {
     );
   });
 
-  it("should return at most one error per checked field for any result", function () {
+  it("should return at most one error per checked field for any expectation", function () {
     fc.assert(
       fc.property(resultArb, resultArb, function (result, other) {
+        // other's strings are used as raw, possibly invalid, regexp patterns
         const test = {
           exitcode: other.exitcode,
-          output: _escapeRegExp(other.output),
-          stdout: _escapeRegExp(other.stdout),
-          stderr: _escapeRegExp(other.stderr),
+          output: other.output,
+          stdout: other.stdout,
+          stderr: other.stderr,
         };
         const errors = checker.check(result, test);
         assert.isTrue(errors.length <= 4);

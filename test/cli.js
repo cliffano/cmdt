@@ -71,7 +71,7 @@ describe("cli - run", function () {
     });
     this.mockBag
       .expects("files")
-      .withArgs(["sometest.yml", "somedir"])
+      .withExactArgs(["sometest.yml", "somedir"], { match: "\\.ya?ml$" })
       .returns(["sometest.yml", "somedir/someothertest.yml"]);
     sinon.stub(Cmdt.prototype, "run").callsFake(function (files, cb) {
       assert.equals(files.length, 2);
@@ -80,5 +80,30 @@ describe("cli - run", function () {
       cb(null, { failures: [{ foo: "somefakefailure" }] });
     });
     cli.exec();
+  });
+
+  it("should cap exit code at 255 when there are more than 255 failures", function () {
+    this.mockProcess.expects("exit").once().withExactArgs(255);
+    this.mockProcess.expects("exit").once().withExactArgs(0);
+    sinon.stub(bag, "command").value(function (base, actions) {
+      actions.commands.run.action({ args: ["sometest.yml"] });
+    });
+    this.mockBag.expects("files").returns(["sometest.yml"]);
+    sinon.stub(Cmdt.prototype, "run").callsFake(function (files, cb) {
+      cb(null, { failures: new Array(300).fill({ foo: "somefailure" }) });
+    });
+    cli.exec();
+  });
+
+  it("should exit with error and not run tests when a test path does not exist", function () {
+    const err = new Error("ENOENT: no such file or directory");
+    this.mockBag.expects("files").throws(err);
+    this.mockBag.expects("exit").once().withExactArgs(err);
+    sinon.stub(bag, "command").value(function (base, actions) {
+      actions.commands.run.action({ args: ["nonexistent.yml"] });
+    });
+    const stubRun = sinon.stub(Cmdt.prototype, "run");
+    cli.exec();
+    assert.isFalse(stubRun.called);
   });
 });
