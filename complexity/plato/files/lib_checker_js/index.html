@@ -44,11 +44,11 @@
   <div class="row">
     <div class="col-md-6">
       <h2 class="header">Maintainability <a href="http://blogs.msdn.com/b/codeanalysis/archive/2007/11/20/maintainability-index-range-and-meaning.aspx"><i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="A value between 0 and 100 that represents the relative ease of maintaining the code. A high value means better maintainability." data-original-title="Maintainability Index"  data-container="body"></i></a></h2>
-      <p class="stat">75.25</p>
+      <p class="stat">75.07</p>
     </div>
     <div class="col-md-6">
       <h2 class="header">Lines of code <i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="Source Lines of Code / Logical Lines of Code" data-original-title="SLOC/LSLOC" data-container="body"></i></h2>
-      <p class="stat">95</p>
+      <p class="stat">106</p>
     </div>
   </div>
   <div class="row historical">
@@ -62,11 +62,11 @@
   <div class="row">
     <div class="col-md-6">
       <h2 class="header">Difficulty  <a href="http://en.wikipedia.org/wiki/Halstead_complexity_measures"><i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="The difficulty measure is related to the difficulty of the program to write or understand." data-original-title="Difficulty" data-container="body"></i></a></h2>
-      <p class="stat">20.38</p>
+      <p class="stat">28.09</p>
     </div>
     <div class="col-md-6">
       <h2 class="header">Estimated Errors  <a href="http://en.wikipedia.org/wiki/Halstead_complexity_measures"><i class="icon icon-info-sign" rel="popover" data-placement="top" data-trigger="hover" data-content="Halstead's delivered bugs is an estimate for the number of errors in the implementation." data-original-title="Delivered Bugs" data-container="body"></i></a></h2>
-      <p class="stat">0.34</p>
+      <p class="stat">0.36</p>
     </div>
   </div>
 </div>
@@ -89,7 +89,8 @@
 
 <div class="container">
   <div class="row">
-    <textarea id="file-source" class="col-md-12">var util = require(&#039;util&#039;);
+    <textarea id="file-source" class="col-md-12">&quot;use strict&quot;;
+import util from &quot;util&quot;;
 
 /**
  * Check result exit code against expectated exit code.
@@ -99,17 +100,20 @@
  * @return {Object} error if actual exit code doesn&#039;t equal expected exit code
  */
 function _checkExitCode(result, test) {
+  const actual = result.exitcode;
+  let expect = test.exitcode;
+  let error;
 
-  var actual = result.exitcode;
-  var expect = test.exitcode;
-  var error;
-
-  if (typeof expect === &#039;string&#039;) {
+  if (typeof expect === &quot;string&quot;) {
     expect = parseInt(expect, 10);
   }
 
   if (expect !== undefined &amp;&amp; expect !== actual) {
-    error = util.format(&#039;Exit code %d does not match expected %d&#039;, actual, expect);
+    error = util.format(
+      &quot;Exit code %d does not match expected %d&quot;,
+      actual,
+      expect,
+    );
   }
 
   return error;
@@ -123,7 +127,7 @@ function _checkExitCode(result, test) {
  * @return {Object} error if actual output doesn&#039;t match expected regexp pattern
  */
 function _checkOutput(result, test) {
-  return __checkRegExp(result, test, &#039;output&#039;, &#039;Output&#039;);
+  return __checkRegExp(result, test, &quot;output&quot;, &quot;Output&quot;);
 }
 
 /**
@@ -134,7 +138,7 @@ function _checkOutput(result, test) {
  * @return {Object} error if actual stdout doesn&#039;t match expected regexp pattern
  */
 function _checkStdout(result, test) {
-  return __checkRegExp(result, test, &#039;stdout&#039;, &#039;Stdout&#039;);
+  return __checkRegExp(result, test, &quot;stdout&quot;, &quot;Stdout&quot;);
 }
 
 /**
@@ -145,17 +149,21 @@ function _checkStdout(result, test) {
  * @return {Object} error if actual stderr doesn&#039;t match expected regexp pattern
  */
 function _checkStderr(result, test) {
-  return __checkRegExp(result, test, &#039;stderr&#039;, &#039;Stderr&#039;);
+  return __checkRegExp(result, test, &quot;stderr&quot;, &quot;Stderr&quot;);
 }
 
 function __checkRegExp(result, test, field, label) {
-
-  var actual = result[field];
-  var expect = test[field];
-  var error;
+  const actual = result[field];
+  const expect = test[field];
+  let error;
 
   if (expect !== undefined &amp;&amp; !actual.match(new RegExp(expect))) {
-    error = util.format(&#039;%s does not match expected regexp \&#039;%s\&#039;&#039;, label, expect);
+    error = util.format(
+      &quot;%s: &#039;%s&#039; does not match expected regexp &#039;%s&#039;&quot;,
+      label,
+      actual,
+      expect,
+    );
   }
 
   return error;
@@ -169,21 +177,24 @@ function __checkRegExp(result, test, field, label) {
  * @return {Array} check errors
  */
 function check(result, test) {
-
-  const CHECKERS = [ _checkExitCode, _checkOutput, _checkStdout, _checkStderr ];
-  var errors = [];
+  const CHECKERS = [_checkExitCode, _checkOutput, _checkStdout, _checkStderr];
+  const errors = [];
 
   CHECKERS.forEach(function (checker) {
-    var error = checker(result, test);
+    const error = checker(result, test);
     if (error) {
       errors.push(error);
     }
   });
-  
+
   return errors;
 }
 
-exports.check = check;</textarea>
+const exports = {
+  check: check,
+};
+
+export { exports as default };</textarea>
   </div>
 </div>
 
@@ -195,10 +206,10 @@ exports.check = check;</textarea>
 
 <script type="text/html" id="complexity-popover-template">
   <div class="complexity-notice">
-    Complexity : {{ complexity.cyclomatic }} <br>
-    Length : {{ complexity.halstead.length }} <br>
-    Difficulty : {{ complexity.halstead.difficulty.toFixed(2) }} <br>
-    Est # bugs : {{ complexity.halstead.bugs.toFixed(2) }}<br>
+    Complexity : {{ cyclomatic }} <br>
+    Length : {{ halstead.length }} <br>
+    Difficulty : {{ halstead.difficulty.toFixed(2) }} <br>
+    Est # bugs : {{ halstead.bugs.toFixed(2) }}<br>
   </div>
 </script>
 

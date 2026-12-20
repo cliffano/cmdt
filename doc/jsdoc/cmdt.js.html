@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>cmdt.js - Documentation</title>
+
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav>
+    <li class="nav-link nav-home-link"><a href="index.html">Home</a></li><li class="nav-heading">Classes</li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Cmdt.html">Cmdt</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Cmdt.html#_exec">_exec</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Cmdt.html#_testCb">_testCb</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Cmdt.html#init">init</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="Cmdt.html#run">run</a></span></li><li class="nav-heading"><span class="nav-item-type type-class">C</span><span class="nav-item-name"><a href="Reporter.html">Reporter</a></span></li><li class="nav-heading"><a href="global.html">Globals</a></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#_checkExitCode">_checkExitCode</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#_checkOutput">_checkOutput</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#_checkStderr">_checkStderr</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#_checkStdout">_checkStdout</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#_dir">_dir</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#_end">_end</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#_failure">_failure</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#_segment">_segment</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#_success">_success</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#check">check</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#exec">exec</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#load">load</a></span></li>
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">cmdt.js</h1>
+    
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>"use strict";
+import async from "async";
+import child from "child_process";
+import fs from "fs";
+import fsx from "fs-extra";
+import { mkdirp } from "mkdirp";
+import ncp from "ncp";
+import os from "os";
+import p from "path";
+import { fileURLToPath } from "url";
+import util from "util";
+import checker from "./checker.js";
+import reporter from "./reporters/console.js";
+import test from "./test.js";
+
+const DIRNAME = p.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * class Cmdt
+ */
+class Cmdt {
+  /**
+   * Initialise Cmdt.
+   *
+   * @param {Object} opts: optional
+   * - baseDir: base directory where commands will be executed, default: os.tmpdir()
+   * - debug: display debug info on failing tests and keep execution directory, default: false
+   */
+  constructor(opts) {
+    this.opts = opts || {};
+    this.opts.baseDir = this.opts.baseDir || os.tmpdir();
+    this.opts.debug = this.opts.debug || false;
+    this.runId = "cmdt-" + new Date().getTime() + "-" + process.pid;
+    this._execData = {};
+  }
+
+  /**
+   * Create example cmdt test files.
+   *
+   * @param {Function} cb: standard cb(err, result) callback
+   */
+  init(cb) {
+    ncp.ncp(p.join(DIRNAME, "../examples"), ".", cb);
+  }
+
+  /**
+   * Parse .cmdt test files and run all tests.
+   *
+   * @param {Array} files: test files to run
+   * @param {Function} cb: standard cb(err, result) callback
+   */
+  run(files, cb) {
+    const runDir = p.join(this.opts.baseDir, this.runId);
+    const self = this;
+
+    reporter.emit("dir", this.opts.debug, runDir);
+    mkdirp.sync(runDir);
+
+    function copyFixture(testDir) {
+      return function (fixturePath, cb) {
+        const destPath = fs.lstatSync(fixturePath).isDirectory()
+          ? testDir
+          : p.join(testDir, p.basename(fixturePath));
+        fsx.copy(fixturePath, destPath, cb);
+      };
+    }
+
+    function execTests(tests, testDir, cb) {
+      return function (err) {
+        if (err) {
+          cb(err);
+        } else {
+          self._exec(tests, testDir, cb);
+        }
+      };
+    }
+
+    function iter(file, cb) {
+      reporter.emit("segment", file);
+
+      test.load(file, function (err, tests, fixtures) {
+        if (err) {
+          cb(err);
+        } else {
+          const testDir = p.join(self.opts.baseDir, self.runId, file);
+          mkdirp.sync(testDir);
+          async.each(
+            fixtures,
+            copyFixture(testDir),
+            execTests(tests, testDir, cb),
+          );
+        }
+      });
+    }
+
+    async.eachSeries(files, iter, function (err) {
+      if (!err) {
+        reporter.emit("end", self.opts.debug);
+        if (!self.opts.debug) {
+          fs.rmSync(runDir, { recursive: true, force: true });
+        }
+      }
+      cb(err, { successes: reporter.successes, failures: reporter.failures });
+    });
+  }
+
+  /**
+   * Execute test command and validate output of each test.
+   * Commands will be executed in a sandbox directory.
+   *
+   * @param {Array} tests: test settings
+   * @param {String} testDir: test execution directory
+   * @param {Function} cb: standard cb(err, result) callback
+   */
+  _exec(tests, testDir, cb) {
+    this._execData = {};
+
+    const self = this;
+    let testId = 0; // unique ID for each test within the file
+
+    function processTest(test, cb) {
+      test.dir = testDir;
+      test.execId = util.format("%d-%s", testId++, test.file);
+
+      self._execData[test.execId] = {
+        exitcode: undefined,
+        output: "",
+        stdout: "",
+        stderr: "",
+      };
+
+      const _exec = child.exec(
+        test.command,
+        { cwd: test.dir },
+        self._testCb(test, cb),
+      );
+
+      _exec.on("exit", function (code) {
+        self._execData[test.execId].exitcode = code;
+      });
+      _exec.stdout.on("data", function (data) {
+        self._execData[test.execId].output += data;
+        self._execData[test.execId].stdout += data;
+      });
+      _exec.stderr.on("data", function (data) {
+        self._execData[test.execId].output += data;
+        self._execData[test.execId].stderr += data;
+      });
+    }
+
+    async.eachSeries(tests, processTest, cb);
+  }
+
+  /**
+   * Create a callback function for processing each test.
+   * This callback emits event to reporter depending on the existence of check error(s) .
+   *
+   * @param {Object} test: test setting
+   * @param {Function} cb: standard cb(err, result) callback
+   */
+  _testCb(test, cb) {
+    const self = this;
+
+    return function (err) {
+      const result = self._execData[test.execId];
+      const errors = checker.check(result, test);
+
+      if (errors.length === 0) {
+        reporter.emit("success", test, result);
+      } else {
+        reporter.emit("failure", errors, test, result);
+      }
+      cb();
+    };
+  }
+}
+
+export { Cmdt as default };
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<br class="clear">
+
+<footer>
+    Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sun Dec 20 2026 01:05:22 GMT+0000 (Coordinated Universal Time) using the Minami theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/linenumber.js"></script>
+</body>
+</html>

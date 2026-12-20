@@ -1,0 +1,71 @@
+test | /home/runner/work/cmdt/cmdt/node_modules/mocha/bin/mocha.js --colors --reporter spec --recursive test/
+
+[0m[0m
+[0m  checker - _checkExitCode[0m
+  [32m  [32m✔[39m[0m[90m should return error when test result exit code does not match expected exit code[0m
+  [32m  [32m✔[39m[0m[90m should return no error when there is no expectation[0m
+  [32m  [32m✔[39m[0m[90m should return no error when test result exit code matches expected exit code[0m
+
+[0m  checker - _checkOutput[0m
+  [32m  [32m✔[39m[0m[90m should return error when test result output does not match expected output[0m
+  [32m  [32m✔[39m[0m[90m should return no error when there is no expectation[0m
+  [32m  [32m✔[39m[0m[90m should return no error when test result output exactly matches expected output[0m
+  [32m  [32m✔[39m[0m[90m should return no error when test result output matches expected output regular expression[0m
+
+[0m  cli - exec[0m
+  [32m  [32m✔[39m[0m[90m should contain commands with actions[0m
+
+[0m  cli - init[0m
+  [32m  [32m✔[39m[0m[90m should contain init command and delegate to Cmdt init when exec is called[0m
+
+[0m  cli - run[0m
+  [32m  [32m✔[39m[0m[90m should execute test files and use number of failures as exit code[0m
+
+[0m  cmdt - init[0m
+  [32m  [32m✔[39m[0m[90m should delegate to ncp ncp when initialising the project[0m
+
+[0m  cmdt - run[0m
+  [32m  [32m✔[39m[0m[90m should create run directory, test directory with fixtures, emit to reporter, and clean up run directory[0m
+  [32m  [32m✔[39m[0m[90m should pass test loading error to callback[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback on fixtures dir copying[0m
+  [32m  [32m✔[39m[0m[90m should not clean up run directory when debug is true[0m
+
+[0m  cmdt - _exec[0m
+  [32m  [32m✔[39m[0m[90m should register exit and stdout+stderr data event listeners[0m
+
+[0m  cmdt - _testCb[0m
+  [32m  [32m✔[39m[0m[90m should emit success to reporter when there is no error[0m
+  [32m  [32m✔[39m[0m[90m should emit failure to reporter when there is an error[0m
+
+[0m  console - _segment[0m
+
+[0m  console - _success _failure _end[0m
+
+[0m  console - _dir[0m
+  [32m  [32m✔[39m[0m[90m should log directory when debug is enabled[0m
+  [32m  [32m✔[39m[0m[90m should not log directory when debug is disabled[0m
+
+[0m  test - load[0m
+  [32m  [32m✔[39m[0m[90m should add file info to test[0m
+  [32m  [32m✔[39m[0m[90m should pass fixtures to callback if specified in test file[0m
+  [32m  [32m✔[39m[0m[90m should pass empty tests array when test file is empty[0m
+  [32m  [32m✔[39m[0m[90m should merge parameters into command[0m
+  [32m  [32m✔[39m[0m[90m should merge environment variable parameters into command[0m
+  [32m  [32m✔[39m[0m[90m should replace parameter with blank when there is no associated parameter[0m
+
+
+[92m [0m[32m 28 passing[0m[90m (56ms)[0m
+
+SUCCESS | exit code 0
+---------------|---------|----------|---------|---------|-------------------
+File           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------|---------|----------|---------|---------|-------------------
+All files      |     100 |      100 |     100 |     100 |                   
+ lib           |     100 |      100 |     100 |     100 |                   
+  checker.js   |     100 |      100 |     100 |     100 |                   
+  cli.js       |     100 |      100 |     100 |     100 |                   
+  cmdt.js      |     100 |      100 |     100 |     100 |                   
+  test.js      |     100 |      100 |     100 |     100 |                   
+ lib/reporters |     100 |      100 |     100 |     100 |                   
+  console.js   |     100 |      100 |     100 |     100 |                   
+---------------|---------|----------|---------|---------|-------------------
