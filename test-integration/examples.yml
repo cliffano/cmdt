@@ -1,0 +1,22 @@
+- command: node "{_env.INIT_CWD}/bin/cmdt.js" init
+  output: Creating sample test files
+
+- description: Streams example should pass
+  command: node "{_env.INIT_CWD}/bin/cmdt.js" run streams.yml
+  exitcode: 0
+  output: 3 tests, 3 successes, 0 failure
+
+- description: Params example should pass
+  command: node "{_env.INIT_CWD}/bin/cmdt.js" run params.yml
+  exitcode: 0
+  output: 3 tests, 3 successes, 0 failure
+
+- description: Fixtures example should pass
+  command: node "{_env.INIT_CWD}/bin/cmdt.js" run fixtures.yml
+  exitcode: 0
+  output: 2 tests, 2 successes, 0 failure
+
+- description: Sequence example should pass
+  command: node "{_env.INIT_CWD}/bin/cmdt.js" run sequence.yml
+  exitcode: 0
+  output: 2 tests, 2 successes, 0 failure
