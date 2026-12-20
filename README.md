@@ -16,7 +16,7 @@
 
 Cmdt is a command-line tool for testing command-line tools.
 
-This is handy for testing a command line execution result by checking its exit code and output. Commands will be executed in a temporary directory `/tmp/cmdt-<millis>-<pid>/<filepath>`, this directory will be removed after all tests are completed unless -d/--debug flag is specified.
+Write test files in YAML, each listing commands with their expected exit code and output. Cmdt runs each command and checks the result. Commands run in a temporary directory, `/tmp/cmdt-<millis>-<pid>/<filepath>`, which is removed after all tests are completed unless the `-d/--debug` flag is specified.
 
 ## Installation
 
@@ -26,22 +26,36 @@ npm install -g cmdt
 
 ## Usage
 
+Create example test files in the current directory, to get started:
+
+```bash
+cmdt init
+```
+
+This copies the [examples](examples) into the current directory. Existing files with the same names are not overwritten. All examples pass, apart from `failure.yml`, which fails on purpose to show what a failure looks like.
+
 Run tests on specified test files:
 
 ```bash
-cmdt run <file1>.yml <file2>.yml
+cmdt run <file1>.yml <file2>.yaml
 ```
 
-Run all test files contained in a directory:
+Run all test files contained in a directory, including its subdirectories. Only files ending in `.yml` or `.yaml` are run:
 
 ```bash
 cmdt run <dir>
 ```
 
-Debug exit code and output of failing tests, temporary directory will be logged and won't be removed at the end of the execution:
+Display the exit code and output of failing tests. The temporary directory will be logged and won't be removed at the end of the execution:
 
 ```bash
 cmdt run --debug <file>.yml <dir>
+```
+
+Run commands in a different base directory instead of the operating system's temporary directory:
+
+```bash
+cmdt run --base-dir <base_dir> <file>.yml
 ```
 
 Show help guide:
@@ -50,79 +64,126 @@ Show help guide:
 cmdt --help
 ```
 
+The exit code of `cmdt run` is the number of failed tests, capped at 255, so `0` means that all tests passed. If a test file can't be loaded, for example because it is not valid YAML or a test has no `command`, Cmdt displays the error and exits with code `1`.
+
 ## Test File
 
-Set test command, expected exit code and/or output regular expression in a .yml file:
+A test file is a YAML list of tests. Each test has a command, and optionally the exit code and output that it is expected to produce:
 
 ```yaml
 - description: should display user name
   command: whoami
   exitcode: 0
-  output: someuser
 
-- command: time
+- description: should write greeting to stdout only
+  command: echo "Hello"
   exitcode: 0
-  output: real.+(\r\n?|\n)user.+
-  stdout: real.+(\r\n?|\n)user.+
+  stdout: ^Hello
+  stderr: ^$
 
-- command: unknowncommand
-  exitcode: 1
-  stderr: ^some error$
+- description: should fail on unknown command
+  command: unknowncommand
+  exitcode: 127
+  stderr: not found
 ```
 
-Parameters can also be specified, and used in test command:
-
-```yaml
-- params:
-    first_name: 'Theodore'
-    last_name: 'Twombly'
-    url: 'http://localhost'
-
-- command: 'echo "Hey {first_name} {last_name}!"'
-  exitcode: 0
-  output: 'echo "Hey Theodore Twombly!"'
-
-- command: 'wget {url}'
-  exitcode: 0
-```
-
-Environment variables are available as _env parameter in test commands:
-
-```bash
-NAME="Theodore Twombly" cmdt run <file>.yml <dir>
-```
-
-```yaml
-- command: 'echo "Hello {_env.NAME}!"'
-  exitcode: 0
-  output: 'echo "Hello Theodore Twombly!"'
-```
-
-Test fixtures files and directories can be specified in fixtures array, which will then be copied to test execution directory:
-
-```yaml
-# assuming path/to/data_dir/foobar.txt and path/to/another_dir/barfoo.txt exist
-- fixtures:
-  - path/to/data_dir
-  - path/to/another_dir/barfoo.txt
-
-- command: 'file foobar.txt'
-  exitcode: 0
-
-- command: 'file barfoo.txt'
-  exitcode: 0
-```
-
-## Test Fields
+### Test Fields
 
 | Name | Description | Mandatory |
 |------|-------------|-----------|
-| `description` | description of the test | No |
+| `description` | description of the test, displayed when the test fails | No |
 | `command` | command line to be executed | Yes |
 | `exitcode` | expected exit code | No |
 | `output` | stdout + stderr output, regexp matching | No |
 | `stdout` | stdout only output, regexp matching | No |
 | `stderr` | stderr only output, regexp matching | No |
+
+A field which is not specified is not checked.
+
+### Output Matching
+
+`output`, `stdout`, and `stderr` are JavaScript regular expressions, matched anywhere in the output unless anchored with `^` and `$`.
+
+Output is not trimmed, so commands such as `echo` leave a trailing newline. Either leave out the `$`, or match the newline explicitly:
+
+```yaml
+- command: echo hello
+  stdout: ^hello\n$
+```
+
+An invalid regular expression is reported as a test failure.
+
+### Parameters
+
+Parameters can be specified, and used in test commands as `{name}`:
+
+```yaml
+- params:
+    first_name: Theodore
+    last_name: Twombly
+    url: http://localhost
+
+- command: echo "Hey {first_name} {last_name}!"
+  exitcode: 0
+  output: ^Hey Theodore Twombly!
+
+- command: curl {url}
+  exitcode: 0
+```
+
+Environment variables are available as the `_env` parameter:
+
+```bash
+NAME="Theodore Twombly" cmdt run <file>.yml
+```
+
+```yaml
+- command: echo "Hello {_env.NAME}!"
+  exitcode: 0
+  output: ^Hello Theodore Twombly!
+```
+
+Parameter substitution rules:
+
+* Only `command` is substituted. `output`, `stdout`, and `stderr` are used as they are.
+* Nested values can be used with dots, for example `{_env.NAME}` or `{server.port}`.
+* A placeholder is replaced only when there is a parameter with that name, whose value is a string, number, or boolean. Anything else is left as it is, so shell syntax such as `awk '{print $1}'` works. An unset environment variable such as `{_env.UNSET}` is left as it is, rather than replaced with a blank.
+* A shell variable written as `${name}` is substituted if there is also a parameter called `name`. Use `$name` in the command to refer to the shell variable instead.
+
+### Fixtures
+
+Fixture files and directories can be specified in a `fixtures` list. They will then be copied to the test execution directory before the tests run:
+
+```yaml
+# assuming path/to/data_dir/foobar.txt and path/to/another_dir/barfoo.txt exist
+- fixtures:
+    - path/to/data_dir
+    - path/to/another_dir/barfoo.txt
+
+- command: file foobar.txt
+  exitcode: 0
+
+- command: file barfoo.txt
+  exitcode: 0
+```
+
+Fixture paths are relative to the directory where Cmdt is run, not to the test file. A directory fixture copies the directory's contents, while a file fixture copies the file itself.
+
+### Execution
+
+* Tests in a file run in order and share one execution directory, so a test can use files created by an earlier test. Each test file has its own directory.
+* Commands are run by `/bin/sh`. On Debian and Ubuntu, this is `dash` rather than `bash`, so bash-only features such as the `time` keyword are not available. Use `bash -c '...'` when a test needs bash.
+
+## Examples
+
+| Example | Shows |
+|---------|-------|
+| [success-nix.yml](examples/success-nix.yml) | exit code and output checks |
+| [failure.yml](examples/failure.yml) | what a failing test looks like |
+| [streams.yml](examples/streams.yml) | checking stdout and stderr separately, and trailing newlines |
+| [params.yml](examples/params.yml) | parameters and environment variables |
+| [fixtures.yml](examples/fixtures.yml) | copying fixture files and directories |
+| [sequence.yml](examples/sequence.yml) | tests sharing a directory, in order |
 
 ## Screenshots
 

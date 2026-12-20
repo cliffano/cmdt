@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Add Suntory as build Makefile
 - Add AGENTS.md with Node.js project conventions
+- Add fast-check property-based tests for checker
+- Add streams, params, fixtures, and sequence examples
+- Add support for .yaml test files
 
 ### Changed
 - Change module type to ESM
@@ -21,6 +24,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgrade bagofcli to 3.x, read the `run` command's positional file/dir args via `args.args` instead of the old variadic-arguments convention
 - Replace rimraf with fs.rmSync
 - Set min node engine to >= 22.0.0
+- Replace jazz with built-in parameter substitution, unknown placeholders are now left untouched instead of being replaced with blank
+- Cap run exit code at 255
+- Change init to not overwrite existing files
+
+### Fixed
+- Fix shell braces syntax in commands being mangled or crashing the run
+- Fix invalid expected regexp crashing the run, it's now reported as a test failure
+- Fix process terminated by a signal being reported as exit code 0
+- Fix debug output not displaying exit code when expected exit code is 0
+- Fix invalid test file or missing test path crashing the run
+- Fix run directory not being removed when the run fails
+- Fix command output being limited to 1 MB
 
 ## 1.0.1 - 2025-08-09
 ### Changed
