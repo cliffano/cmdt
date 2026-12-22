@@ -1,0 +1,20 @@
+# stdin is written to the command's standard input, which is then closed.
+- description: stdin is written to the command
+  command: tr a-z A-Z
+  stdin: hello
+  exitcode: 0
+  output: ^HELLO$
+
+- description: multi-line stdin uses a YAML block scalar
+  command: wc -l
+  stdin: |
+    line one
+    line two
+  exitcode: 0
+  output: ^\s*2\s*$
+
+# Without stdin, the command gets an empty input instead of waiting for one.
+- description: command reading stdin gets end of input when there is no stdin
+  command: cat
+  exitcode: 0
+  stdout: ^$

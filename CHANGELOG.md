@@ -8,10 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Add test timeout, via `timeout` test field and `run --timeout <seconds>` default option
 - Add timeout example
+- Add `stdin` test field, written to the command's stdin
+- Add stdin example
 
 ### Changed
 - Run each test command in its own process group, so that a timed out command is terminated together with any processes it started
 - Terminate the running test command when cmdt is interrupted with SIGINT or SIGTERM
+
+### Fixed
+- Fix command reading from stdin waiting forever, stdin is now closed after the test's stdin is written
 
 ## 3.0.0 - 2026-12-20
 ### Added

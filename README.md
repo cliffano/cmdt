@@ -111,6 +111,7 @@ A test file is a YAML list of tests. Each test has a command, and optionally the
 | `output` | stdout + stderr output, regexp matching | No |
 | `stdout` | stdout only output, regexp matching | No |
 | `stderr` | stderr only output, regexp matching | No |
+| `stdin` | text written to the command's stdin, which is then closed | No |
 | `timeout` | maximum duration in seconds, e.g. `10` or `0.5`, the test fails when the command runs longer | No |
 
 A field which is not specified is not checked.
@@ -127,6 +128,22 @@ Output is not trimmed, so commands such as `echo` leave a trailing newline. Eith
 ```
 
 An invalid regular expression is reported as a test failure.
+
+### Stdin
+
+Input can be written to the command's stdin. Use a YAML block scalar for multiple lines:
+
+```yaml
+- command: tr a-z A-Z
+  stdin: hello
+  output: ^HELLO$
+
+- command: wc -l
+  stdin: |
+    line one
+    line two
+  output: ^\s*2\s*$
+```
 
 ### Parameters
 
@@ -186,7 +203,8 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 
 ### Execution
 
-* There is no timeout unless one is set, either with the `timeout` field or the `--timeout` option. A command which reads from stdin, or which never exits, otherwise keeps the run waiting.
+* There is no timeout unless one is set, either with the `timeout` field or the `--timeout` option. A command which never exits otherwise keeps the run waiting.
+* A command's stdin is always closed after the test's `stdin` text, if any, is written. A command which reads from stdin gets end of input rather than waiting for input that never comes. Like `output`, `stdin` is not parameter-substituted.
 * A command which times out is terminated together with any processes it started, and its test fails with a `Timed out after <timeout> seconds` error, whatever its other expectations. Its output up to that point is still checked.
 * Tests in a file run in order and share one execution directory, so a test can use files created by an earlier test. Each test file has its own directory.
 * Commands are run by `/bin/sh`. On Debian and Ubuntu, this is `dash` rather than `bash`, so bash-only features such as the `time` keyword are not available. Use `bash -c '...'` when a test needs bash.
@@ -202,6 +220,7 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 | [fixtures.yml](examples/fixtures.yml) | copying fixture files and directories |
 | [sequence.yml](examples/sequence.yml) | tests sharing a directory, in order |
 | [timeout.yml](examples/timeout.yml) | test timeouts |
+| [stdin.yml](examples/stdin.yml) | writing to a command's stdin, including multi-line input |
 | [html-report.sh](examples/html-report.sh) | running tests with an HTML report, `bash html-report.sh [report_file]` |
 
 ## Screenshots

@@ -33,6 +33,11 @@
   exitcode: 1
   output: Timed out after 0.5 seconds
 
+- description: Stdin example should pass
+  command: node "{_env.INIT_CWD}/bin/cmdt.js" run stdin.yml
+  exitcode: 0
+  output: 3 tests, 3 successes, 0 failure
+
 - description: HTML report should be written when html report option is specified
   command: node "{_env.INIT_CWD}/bin/cmdt.js" run --html-report reports/cmdt.html sequence.yml && grep -o "<details" reports/cmdt.html | grep -c .
   exitcode: 0

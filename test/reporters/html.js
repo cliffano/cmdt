@@ -87,6 +87,23 @@ describe("html - render", function () {
     assert.isTrue(report.includes("all tests passed"));
   });
 
+  it("should show stdin row only when test has stdin", function () {
+    const withStdin = html.render({
+      results: [_success("a.yml", "cat", { stdin: "<some input>" })],
+      date: DATE,
+    });
+    assert.isTrue(
+      withStdin.includes(
+        '<tr><th>stdin</th><td colspan="2"><pre>&lt;some input&gt;</pre></td></tr>',
+      ),
+    );
+    const withoutStdin = html.render({
+      results: [_success("a.yml", "cat")],
+      date: DATE,
+    });
+    assert.isFalse(withoutStdin.includes("<th>stdin</th>"));
+  });
+
   it("should use command as name when test has no description", function () {
     const report = html.render({
       results: [_success("a.yml", "somecommand")],

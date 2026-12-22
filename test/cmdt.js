@@ -388,6 +388,8 @@ function _fakeProcess() {
   proc.stdout.setEncoding = sinon.spy();
   proc.stderr = new events.EventEmitter();
   proc.stderr.setEncoding = sinon.spy();
+  proc.stdin = new events.EventEmitter();
+  proc.stdin.end = sinon.spy();
   return proc;
 }
 
@@ -436,12 +438,56 @@ describe("cmdt - _exec", function () {
       assert.isTrue(self.proc.stderr.setEncoding.calledWith("utf8"));
       assert.isUndefined(cmdt._running);
       assert.isFalse(self.stubKill.called);
+      // stdin is closed without input when test has no stdin
+      assert.isTrue(self.proc.stdin.end.calledOnceWithExactly());
       done();
     });
 
     assert.equals(cmdt._running, this.proc);
     this.proc.stdout.emit("data", "somestdoutdata");
     this.proc.stderr.emit("data", "somestderrdata");
+    this.proc.emit("close", 0, null);
+  });
+
+  it("should write stdin to command then close stdin when test has stdin", function (done) {
+    const self = this;
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [
+      { command: "tr a-z A-Z", file: "file1.yml", stdin: "some input\n" },
+    ];
+    cmdt._exec(tests, "sometestdir", function () {
+      assert.isTrue(self.proc.stdin.end.calledOnceWithExactly("some input\n"));
+      done();
+    });
+    this.proc.emit("close", 0, null);
+  });
+
+  it("should write stdin as text when test stdin is a number", function (done) {
+    const self = this;
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [{ command: "cat", file: "file1.yml", stdin: 42 }];
+    cmdt._exec(tests, "sometestdir", function () {
+      assert.isTrue(self.proc.stdin.end.calledOnceWithExactly("42"));
+      done();
+    });
+    this.proc.emit("close", 0, null);
+  });
+
+  it("should ignore stdin write error when command exits without reading its stdin", function (done) {
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [{ command: "true", file: "file1.yml", stdin: "unread" }];
+    cmdt._exec(tests, "sometestdir", function () {
+      assert.equals(cmdt._execData["0-file1.yml"].exitcode, 0);
+      done();
+    });
+    // an unhandled error event would throw here
+    this.proc.stdin.emit("error", new Error("write EPIPE"));
     this.proc.emit("close", 0, null);
   });
 

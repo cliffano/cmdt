@@ -16,6 +16,7 @@ const entryArb = fc.record({
     file: fc.string(),
     command: fc.string(),
     description: optional(fc.string()),
+    stdin: optional(fc.string()),
     exitcode: optional(fc.integer()),
     output: optional(fc.string()),
     stdout: optional(fc.string()),

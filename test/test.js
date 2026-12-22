@@ -212,6 +212,36 @@ describe("test - load", function () {
       done();
     });
   });
+
+  it("should accept text stdin when test has stdin", function (done) {
+    this.mockYamljs
+      .expects("load")
+      .withExactArgs("sometext")
+      .returns([
+        { command: "a", stdin: "line1\nline2\n" },
+        { command: "b", stdin: 42 },
+        { command: "c", stdin: "" },
+      ]);
+    test.load("somefile", function (err, tests) {
+      assert.isNull(err);
+      assert.equals(tests[0].stdin, "line1\nline2\n");
+      assert.equals(tests[1].stdin, 42);
+      assert.equals(tests[2].stdin, "");
+      done();
+    });
+  });
+
+  it("should pass error to callback when test stdin is not text", function (done) {
+    this.mockYamljs
+      .expects("load")
+      .withExactArgs("sometext")
+      .returns([{ command: "a", stdin: { key: "value" } }]);
+    test.load("somefile", function (err, tests) {
+      assert.equals(err.message, "somefile: stdin must be text");
+      assert.isUndefined(tests);
+      done();
+    });
+  });
 });
 
 describe("test - parseTimeout", function () {
