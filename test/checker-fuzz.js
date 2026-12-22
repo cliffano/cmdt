@@ -86,4 +86,24 @@ describe("checker - check", function () {
       }),
     );
   });
+
+  it("should report timeout first and no exit code error when command timed out", function () {
+    fc.assert(
+      fc.property(
+        resultArb,
+        fc.integer({ min: 1, max: 3600 }),
+        fc.option(fc.integer(), { nil: undefined }),
+        function (result, timeout, exitcode) {
+          const timedOut = Object.assign({}, result, {
+            exitcode: null,
+            timedout: true,
+            timeout: timeout,
+          });
+          const errors = checker.check(timedOut, { exitcode: exitcode });
+          assert.equals(errors.length, 1);
+          assert.isTrue(errors[0].startsWith("Timed out after " + timeout));
+        },
+      ),
+    );
+  });
 });

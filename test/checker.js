@@ -100,3 +100,31 @@ describe("checker - __checkRegExp", function () {
     ]);
   });
 });
+
+describe("checker - _checkTimeout", function () {
+  it("should return only timeout error instead of exit code error when command timed out", function () {
+    const result = {
+      exitcode: null,
+      signal: "SIGKILL",
+      timedout: true,
+      timeout: 2,
+      output: "partial",
+    };
+    const test = { exitcode: 0 };
+    assert.equals(checker.check(result, test), ["Timed out after 2 seconds"]);
+  });
+
+  it("should return timeout error even when test has no expectation", function () {
+    const result = { exitcode: null, timedout: true, timeout: 1 };
+    assert.equals(checker.check(result, {}), ["Timed out after 1 second"]);
+  });
+
+  it("should still check output when command timed out", function () {
+    const result = { timedout: true, timeout: 0.5, output: "partial" };
+    const test = { output: "^complete$" };
+    assert.equals(checker.check(result, test), [
+      "Timed out after 0.5 seconds",
+      "Output: 'partial' does not match expected regexp '^complete$'",
+    ]);
+  });
+});

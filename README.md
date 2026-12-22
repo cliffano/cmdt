@@ -58,6 +58,12 @@ Run commands in a different base directory instead of the operating system's tem
 cmdt run --base-dir <base_dir> <file>.yml
 ```
 
+Fail any test which runs longer than a timeout, in seconds. A test's own `timeout` field takes precedence over this default:
+
+```bash
+cmdt run --timeout 30 <file>.yml <dir>
+```
+
 Write an HTML report of the test results, in addition to the console output. The report is a single self-contained file, and its parent directory is created when it doesn't exist:
 
 ```bash
@@ -105,6 +111,7 @@ A test file is a YAML list of tests. Each test has a command, and optionally the
 | `output` | stdout + stderr output, regexp matching | No |
 | `stdout` | stdout only output, regexp matching | No |
 | `stderr` | stderr only output, regexp matching | No |
+| `timeout` | maximum duration in seconds, e.g. `10` or `0.5`, the test fails when the command runs longer | No |
 
 A field which is not specified is not checked.
 
@@ -179,6 +186,8 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 
 ### Execution
 
+* There is no timeout unless one is set, either with the `timeout` field or the `--timeout` option. A command which reads from stdin, or which never exits, otherwise keeps the run waiting.
+* A command which times out is terminated together with any processes it started, and its test fails with a `Timed out after <timeout> seconds` error, whatever its other expectations. Its output up to that point is still checked.
 * Tests in a file run in order and share one execution directory, so a test can use files created by an earlier test. Each test file has its own directory.
 * Commands are run by `/bin/sh`. On Debian and Ubuntu, this is `dash` rather than `bash`, so bash-only features such as the `time` keyword are not available. Use `bash -c '...'` when a test needs bash.
 
@@ -192,6 +201,7 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 | [params.yml](examples/params.yml) | parameters and environment variables |
 | [fixtures.yml](examples/fixtures.yml) | copying fixture files and directories |
 | [sequence.yml](examples/sequence.yml) | tests sharing a directory, in order |
+| [timeout.yml](examples/timeout.yml) | test timeouts |
 | [html-report.sh](examples/html-report.sh) | running tests with an HTML report, `bash html-report.sh [report_file]` |
 
 ## Screenshots

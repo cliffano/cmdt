@@ -179,4 +179,54 @@ describe("test - load", function () {
       done();
     });
   });
+
+  it("should convert timeout to number when test has a valid timeout", function (done) {
+    this.mockYamljs
+      .expects("load")
+      .withExactArgs("sometext")
+      .returns([
+        { command: "a", timeout: 5 },
+        { command: "b", timeout: "0.5" },
+        { command: "c" },
+      ]);
+    test.load("somefile", function (err, tests) {
+      assert.isNull(err);
+      assert.equals(tests[0].timeout, 5);
+      assert.equals(tests[1].timeout, 0.5);
+      assert.isUndefined(tests[2].timeout);
+      done();
+    });
+  });
+
+  it("should pass error to callback when test has an invalid timeout", function (done) {
+    this.mockYamljs
+      .expects("load")
+      .withExactArgs("sometext")
+      .returns([{ command: "a", timeout: "abc" }]);
+    test.load("somefile", function (err, tests) {
+      assert.equals(
+        err.message,
+        "somefile: timeout 'abc' must be a positive number of seconds",
+      );
+      assert.isUndefined(tests);
+      done();
+    });
+  });
+});
+
+describe("test - parseTimeout", function () {
+  it("should return number of seconds when value is a positive number or numeric string", function () {
+    assert.equals(test.parseTimeout(5), 5);
+    assert.equals(test.parseTimeout(0.25), 0.25);
+    assert.equals(test.parseTimeout("10"), 10);
+    assert.equals(test.parseTimeout(" 1.5 "), 1.5);
+  });
+
+  it("should return undefined when value is not a positive finite number", function () {
+    [0, -1, "", " ", "abc", "5s", NaN, Infinity, "Infinity", true, null]
+      .concat([undefined, {}, []])
+      .forEach(function (value) {
+        assert.isUndefined(test.parseTimeout(value));
+      });
+  });
 });

@@ -8,6 +8,7 @@
       "options": [
         { "arg": "-d, --debug", "desc": "Display debug info on failing tests and keep execution directory, default: false" },
         { "arg": "-b, --base-dir <baseDir>", "desc": "Base directory where commands will be executed, default: os.tempdir() "},
+        { "arg": "-t, --timeout <timeout>", "desc": "Default timeout in seconds for each test, a test's own timeout takes precedence, default: no timeout" },
         { "arg": "--html-report <htmlReport>", "desc": "Write an HTML report of the test results to the specified file, default: no HTML report" }
       ],
       "examples": [

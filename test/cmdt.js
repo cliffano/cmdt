@@ -1,5 +1,6 @@
 "use strict";
 import child from "child_process";
+import events from "events";
 import fs from "fs";
 import fsx from "fs-extra";
 import { mkdirp } from "mkdirp";
@@ -374,56 +375,196 @@ describe("cmdt - run", function () {
   });
 });
 
+/**
+ * Create a fake child process which emits events like a spawned process.
+ *
+ * @private
+ * @return {Object} fake child process
+ */
+function _fakeProcess() {
+  const proc = new events.EventEmitter();
+  proc.pid = 12345;
+  proc.stdout = new events.EventEmitter();
+  proc.stdout.setEncoding = sinon.spy();
+  proc.stderr = new events.EventEmitter();
+  proc.stderr.setEncoding = sinon.spy();
+  return proc;
+}
+
 describe("cmdt - _exec", function () {
   beforeEach(function () {
     this.mockChild = sinon.mock(child);
+    this.stubKill = sinon.stub(process, "kill");
+    this.clock = sinon.useFakeTimers();
+    this.stubTestCb = sinon
+      .stub(Cmdt.prototype, "_testCb")
+      .callsFake(function (test, cb) {
+        return cb;
+      });
+    this.proc = _fakeProcess();
   });
 
   afterEach(function () {
     this.mockChild.verify();
+    this.clock.restore();
     sinon.restore();
   });
 
-  it("should register exit and stdout+stderr data event listeners", function () {
-    const mockExec = {
-      on: function (event, cb) {
-        assert.equals(event, "exit");
-        cb(null, "SIGTERM");
-      },
-      stdout: {
-        on: function (event, cb) {
-          assert.equals(event, "data");
-          cb("somestdoutdata");
-        },
-      },
-      stderr: {
-        on: function (event, cb) {
-          assert.equals(event, "data");
-          cb("somestderrdata");
-        },
-      },
-    };
-
+  it("should spawn command in its own process group and collect output when command exits", function (done) {
+    const self = this;
     this.mockChild
-      .expects("exec")
-      .withArgs("whoami", { cwd: "sometestdir", maxBuffer: Infinity })
-      .returns(mockExec);
+      .expects("spawn")
+      .once()
+      .withExactArgs("whoami", {
+        cwd: "sometestdir",
+        shell: true,
+        detached: true,
+      })
+      .returns(this.proc);
 
-    const cmdt = new Cmdt({
-      baseDir: "somebasedir",
-      runId: "somerunid",
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [{ command: "whoami", file: "file1.yml", exitcode: 111 }];
+    cmdt._exec(tests, "sometestdir", function () {
+      const data = cmdt._execData["0-file1.yml"];
+      assert.equals(data.output, "somestdoutdatasomestderrdata");
+      assert.equals(data.stdout, "somestdoutdata");
+      assert.equals(data.stderr, "somestderrdata");
+      assert.equals(data.exitcode, 0);
+      assert.isNull(data.signal);
+      assert.isFalse(data.timedout);
+      assert.isTrue(self.proc.stdout.setEncoding.calledWith("utf8"));
+      assert.isTrue(self.proc.stderr.setEncoding.calledWith("utf8"));
+      assert.isUndefined(cmdt._running);
+      assert.isFalse(self.stubKill.called);
+      done();
     });
 
-    const tests = [{ command: "whoami", file: "file1.yml", exitcode: 111 }];
-    cmdt._exec(tests, "sometestdir", function () {});
-    assert.equals(
-      cmdt._execData["0-file1.yml"].output,
-      "somestdoutdatasomestderrdata",
-    );
-    assert.equals(cmdt._execData["0-file1.yml"].stdout, "somestdoutdata");
-    assert.equals(cmdt._execData["0-file1.yml"].stderr, "somestderrdata");
-    assert.isNull(cmdt._execData["0-file1.yml"].exitcode);
-    assert.equals(cmdt._execData["0-file1.yml"].signal, "SIGTERM");
+    assert.equals(cmdt._running, this.proc);
+    this.proc.stdout.emit("data", "somestdoutdata");
+    this.proc.stderr.emit("data", "somestderrdata");
+    this.proc.emit("close", 0, null);
+  });
+
+  it("should record signal when command is terminated by a signal", function (done) {
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [{ command: "whoami", file: "file1.yml" }];
+    cmdt._exec(tests, "sometestdir", function () {
+      assert.isNull(cmdt._execData["0-file1.yml"].exitcode);
+      assert.equals(cmdt._execData["0-file1.yml"].signal, "SIGTERM");
+      done();
+    });
+    this.proc.emit("close", null, "SIGTERM");
+  });
+
+  it("should kill process group and mark result as timed out when command runs longer than test timeout", function (done) {
+    const self = this;
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir", timeout: 60 });
+    const tests = [{ command: "sleep 30", file: "file1.yml", timeout: 2 }];
+    cmdt._exec(tests, "sometestdir", function () {
+      const data = cmdt._execData["0-file1.yml"];
+      assert.isTrue(data.timedout);
+      assert.equals(data.timeout, 2);
+      assert.equals(data.signal, "SIGKILL");
+      done();
+    });
+
+    this.clock.tick(1999);
+    assert.isFalse(this.stubKill.called);
+    this.clock.tick(1);
+    assert.isTrue(self.stubKill.calledOnceWithExactly(-12345, "SIGKILL"));
+    this.proc.emit("close", null, "SIGKILL");
+  });
+
+  it("should use default timeout when test has no timeout of its own", function (done) {
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir", timeout: 0.5 });
+    const tests = [{ command: "sleep 30", file: "file1.yml" }];
+    cmdt._exec(tests, "sometestdir", function () {
+      assert.equals(cmdt._execData["0-file1.yml"].timeout, 0.5);
+      done();
+    });
+
+    this.clock.tick(500);
+    assert.isTrue(this.stubKill.calledOnceWithExactly(-12345, "SIGKILL"));
+    this.proc.emit("close", null, "SIGKILL");
+  });
+
+  it("should not time out when there is no timeout", function (done) {
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [{ command: "sleep 30", file: "file1.yml" }];
+    cmdt._exec(tests, "sometestdir", function () {
+      assert.isFalse(cmdt._execData["0-file1.yml"].timedout);
+      done();
+    });
+
+    this.clock.tick(24 * 60 * 60 * 1000);
+    assert.isFalse(this.stubKill.called);
+    this.proc.emit("close", 0, null);
+  });
+
+  it("should cancel timeout when command exits before the timeout", function (done) {
+    const self = this;
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [{ command: "echo", file: "file1.yml", timeout: 5 }];
+    cmdt._exec(tests, "sometestdir", function () {
+      self.clock.tick(10000);
+      assert.isFalse(self.stubKill.called);
+      assert.isFalse(cmdt._execData["0-file1.yml"].timedout);
+      done();
+    });
+    this.proc.emit("close", 0, null);
+  });
+
+  it("should finish test only once when spawn fails with error and close", function (done) {
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [{ command: "whoami", file: "file1.yml" }];
+    const cb = sinon.spy();
+    cmdt._exec(tests, "sometestdir", cb);
+
+    this.proc.emit("error", new Error("spawn ENOENT"));
+    this.proc.emit("close", -2, null);
+    assert.isTrue(cb.calledOnce);
+    assert.isUndefined(cmdt._execData["0-file1.yml"].exitcode);
+    done();
+  });
+});
+
+describe("cmdt - abort", function () {
+  afterEach(function () {
+    sinon.restore();
+  });
+
+  it("should kill running command's process group when a command is running", function () {
+    const stubKill = sinon.stub(process, "kill");
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    cmdt._running = { pid: 54321 };
+    cmdt.abort();
+    assert.isTrue(stubKill.calledOnceWithExactly(-54321, "SIGKILL"));
+  });
+
+  it("should do nothing when no command is running", function () {
+    const stubKill = sinon.stub(process, "kill");
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    cmdt.abort();
+    assert.isFalse(stubKill.called);
+  });
+
+  it("should ignore error when process group has already exited", function () {
+    sinon.stub(process, "kill").throws(new Error("kill ESRCH"));
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    cmdt._running = { pid: 54321 };
+    cmdt.abort();
   });
 });
 

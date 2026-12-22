@@ -21,6 +21,18 @@
   exitcode: 0
   output: 2 tests, 2 successes, 0 failure
 
+- description: Timeout example should pass
+  command: node "{_env.INIT_CWD}/bin/cmdt.js" run timeout.yml
+  exitcode: 0
+  output: 2 tests, 2 successes, 0 failure
+
+- description: Command running longer than its timeout should fail
+  command: >-
+    printf -- '- command: sleep 30\n  timeout: 0.5\n' > slow.yml &&
+    node "{_env.INIT_CWD}/bin/cmdt.js" run slow.yml
+  exitcode: 1
+  output: Timed out after 0.5 seconds
+
 - description: HTML report should be written when html report option is specified
   command: node "{_env.INIT_CWD}/bin/cmdt.js" run --html-report reports/cmdt.html sequence.yml && grep -o "<details" reports/cmdt.html | grep -c .
   exitcode: 0
