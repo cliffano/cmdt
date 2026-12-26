@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add timeout example
 - Add `stdin` test field, written to the command's stdin
 - Add stdin example
+- Add `files` test field, checking the existence, content, and mode of files after the command runs
+- Add files example
 
 ### Changed
 - Run each test command in its own process group, so that a timed out command is terminated together with any processes it started

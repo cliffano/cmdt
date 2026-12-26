@@ -128,3 +128,78 @@ describe("checker - _checkTimeout", function () {
     ]);
   });
 });
+
+describe("checker - _checkFiles", function () {
+  it("should return no error when files match their expectations", function () {
+    const result = {
+      files: [
+        { exists: true, directory: false, content: "hi\n", mode: "600" },
+        { exists: true, directory: true, mode: "755" },
+        { exists: false },
+      ],
+    };
+    const test = {
+      files: [
+        { path: "out.txt", content: "^hi", mode: "600" },
+        { path: "sub", exists: true },
+        { path: "gone.txt", exists: false },
+      ],
+    };
+    assert.equals(checker.check(result, test), []);
+  });
+
+  it("should return error for each file which does not match its expectation", function () {
+    const result = {
+      files: [
+        { exists: false },
+        { exists: true, directory: false, mode: "644" },
+        { exists: true, directory: true, mode: "755" },
+        { exists: true, directory: false, content: "bye\n", mode: "644" },
+      ],
+    };
+    const test = {
+      files: [
+        { path: "missing.txt" },
+        { path: "leftover.tmp", exists: false },
+        { path: "sub", content: "x" },
+        { path: "b.txt", content: "^hi", mode: "600" },
+      ],
+    };
+    assert.equals(checker.check(result, test), [
+      "File 'missing.txt' does not exist",
+      "File 'leftover.tmp' exists but is expected not to",
+      "File 'sub' is a directory, its content can't be checked",
+      "File 'b.txt' content: 'bye\n' does not match expected regexp '^hi'",
+      "File 'b.txt' mode 644 does not match expected 600",
+    ]);
+  });
+
+  it("should return error when file content expected regexp is invalid", function () {
+    const result = { files: [{ exists: true, directory: false, content: "" }] };
+    const test = { files: [{ path: "a.txt", content: "(" }] };
+    const errors = checker.check(result, test);
+    assert.equals(errors.length, 1);
+    assert.isTrue(
+      errors[0].startsWith("File 'a.txt' content: invalid expected regexp '('"),
+    );
+  });
+
+  it("should return error when file state can't be read", function () {
+    const result = { files: [{ error: "EACCES: permission denied" }] };
+    const test = { files: [{ path: "secret/a.txt", exists: false }] };
+    assert.equals(checker.check(result, test), [
+      "File 'secret/a.txt' can't be read - EACCES: permission denied",
+    ]);
+  });
+
+  it("should treat missing file state as not existing when result has no files", function () {
+    const test = { files: [{ path: "a.txt" }] };
+    assert.equals(checker.check({}, test), ["File 'a.txt' does not exist"]);
+  });
+
+  it("should treat missing content as empty when file content is checked", function () {
+    const result = { files: [{ exists: true, directory: false }] };
+    const test = { files: [{ path: "a.txt", content: "^$" }] };
+    assert.equals(checker.check(result, test), []);
+  });
+});

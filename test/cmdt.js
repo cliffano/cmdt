@@ -586,6 +586,75 @@ describe("cmdt - _exec", function () {
   });
 });
 
+describe("cmdt - _readFiles", function () {
+  beforeEach(function () {
+    this.mockFs = sinon.mock(fs);
+  });
+
+  afterEach(function () {
+    this.mockFs.verify();
+    sinon.restore();
+  });
+
+  it("should return undefined when test has no files expectations", function () {
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    assert.isUndefined(cmdt._readFiles({ dir: "/somedir" }));
+  });
+
+  it("should read file states relative to test directory, and content only when checked", function () {
+    this.mockFs
+      .expects("statSync")
+      .withExactArgs("/somedir/out.txt", { throwIfNoEntry: false })
+      .twice()
+      .returns({ isDirectory: () => false, mode: 0o100600 });
+    this.mockFs
+      .expects("readFileSync")
+      .once()
+      .withExactArgs("/somedir/out.txt", "utf8")
+      .returns("hi\n");
+    this.mockFs
+      .expects("statSync")
+      .withExactArgs("/somedir/sub", { throwIfNoEntry: false })
+      .returns({ isDirectory: () => true, mode: 0o40755 });
+    this.mockFs
+      .expects("statSync")
+      .withExactArgs("/abs/gone.txt", { throwIfNoEntry: false })
+      .returns(undefined);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const states = cmdt._readFiles({
+      dir: "/somedir",
+      files: [
+        { path: "out.txt", content: "^hi" },
+        { path: "out.txt", mode: "600" },
+        { path: "sub", content: "x" },
+        { path: "/abs/gone.txt", exists: false },
+      ],
+    });
+    assert.equals(states, [
+      { exists: true, directory: false, mode: "600", content: "hi\n" },
+      { exists: true, directory: false, mode: "600" },
+      { exists: true, directory: true, mode: "755" },
+      { exists: false },
+    ]);
+  });
+
+  it("should record error when file state can't be read", function () {
+    this.mockFs
+      .expects("statSync")
+      .throws(new Error("EACCES: permission denied"));
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const states = cmdt._readFiles({
+      dir: "/somedir",
+      files: [{ path: "secret/a.txt" }],
+    });
+    assert.equals(states, [
+      { exists: undefined, error: "EACCES: permission denied" },
+    ]);
+  });
+});
+
 describe("cmdt - abort", function () {
   afterEach(function () {
     sinon.restore();

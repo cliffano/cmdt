@@ -111,6 +111,7 @@ A test file is a YAML list of tests. Each test has a command, and optionally the
 | `output` | stdout + stderr output, regexp matching | No |
 | `stdout` | stdout only output, regexp matching | No |
 | `stderr` | stderr only output, regexp matching | No |
+| `files` | list of file checks, run after the command, see [Files](#files) | No |
 | `stdin` | text written to the command's stdin, which is then closed | No |
 | `timeout` | maximum duration in seconds, e.g. `10` or `0.5`, the test fails when the command runs longer | No |
 
@@ -182,6 +183,29 @@ Parameter substitution rules:
 * A placeholder is replaced only when there is a parameter with that name, whose value is a string, number, or boolean. Anything else is left as it is, so shell syntax such as `awk '{print $1}'` works. An unset environment variable such as `{_env.UNSET}` is left as it is, rather than replaced with a blank.
 * A shell variable written as `${name}` is substituted if there is also a parameter called `name`. Use `$name` in the command to refer to the shell variable instead.
 
+### Files
+
+Files and directories can be checked after the command runs, to test a command's side effects:
+
+```yaml
+- command: echo "secret" > token.txt; chmod 600 token.txt; rm -f scratch.tmp
+  files:
+    - path: token.txt
+      content: ^secret\n$
+      mode: "0600"
+    - path: scratch.tmp
+      exists: false
+```
+
+| Name | Description | Mandatory |
+|------|-------------|-----------|
+| `path` | file or directory path, relative to the test execution directory, or absolute | Yes |
+| `exists` | whether the path is expected to exist, default: `true` | No |
+| `content` | file content, regexp matching, like `output` | No |
+| `mode` | permissions as a quoted octal string, e.g. `"0644"` or `"755"` | No |
+
+`mode` must be quoted, because YAML reads an unquoted `0644` as the decimal number 420. `content` and `mode` can't be used with `exists: false`.
+
 ### Fixtures
 
 Fixture files and directories can be specified in a `fixtures` list. They will then be copied to the test execution directory before the tests run:
@@ -221,6 +245,7 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 | [sequence.yml](examples/sequence.yml) | tests sharing a directory, in order |
 | [timeout.yml](examples/timeout.yml) | test timeouts |
 | [stdin.yml](examples/stdin.yml) | writing to a command's stdin, including multi-line input |
+| [files.yml](examples/files.yml) | checking files created, changed, or removed by a command |
 | [html-report.sh](examples/html-report.sh) | running tests with an HTML report, `bash html-report.sh [report_file]` |
 
 ## Screenshots

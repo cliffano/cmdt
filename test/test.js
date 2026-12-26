@@ -242,6 +242,74 @@ describe("test - load", function () {
       done();
     });
   });
+
+  it("should normalise file modes when test has valid files expectations", function (done) {
+    this.mockYamljs
+      .expects("load")
+      .withExactArgs("sometext")
+      .returns([
+        {
+          command: "a",
+          files: [
+            { path: "a.txt", content: "^hi", mode: "0644" },
+            { path: "b.sh", mode: "755" },
+            { path: "c", mode: "4755" },
+            { path: "d.txt", exists: false },
+            { path: "e.txt", content: 42 },
+          ],
+        },
+      ]);
+    test.load("somefile", function (err, tests) {
+      assert.isNull(err);
+      assert.equals(
+        tests[0].files.map(function (file) {
+          return file.mode;
+        }),
+        ["644", "755", "4755", undefined, undefined],
+      );
+      done();
+    });
+  });
+});
+
+describe("test - load files validation", function () {
+  afterEach(function () {
+    sinon.restore();
+  });
+
+  it("should pass error to callback when test has invalid files expectations", function (done) {
+    const cases = [
+      [{ path: "a" }, "files must be a list"],
+      [[null], "files[0] must have a path"],
+      [[{ path: "" }], "files[0] must have a path"],
+      [[{ path: "a", exists: "no" }], "files[0] exists must be true or false"],
+      [
+        [{ path: "a", exists: false, mode: "600" }],
+        "files[0] can't check content or mode when exists is false",
+      ],
+      [
+        [{ path: "a", content: { x: 1 } }],
+        "files[0] content must be a regular expression",
+      ],
+      [
+        [{ path: "a" }, { path: "b", mode: 420 }],
+        'files[1] mode must be a quoted octal string, e.g. "0644"',
+      ],
+      [
+        [{ path: "a", mode: "0999" }],
+        'files[0] mode must be a quoted octal string, e.g. "0644"',
+      ],
+    ];
+    sinon.stub(fs, "readFileSync").returns("sometext");
+    const stubLoad = sinon.stub(yamljs, "load");
+    cases.forEach(function ([files, message]) {
+      stubLoad.returns([{ command: "a", files: files }]);
+      test.load("somefile", function (err) {
+        assert.equals(err.message, "somefile: " + message);
+      });
+    });
+    done();
+  });
 });
 
 describe("test - parseTimeout", function () {
