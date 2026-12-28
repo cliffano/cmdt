@@ -1,0 +1,12 @@
+# A test fails when its command runs longer than its timeout, in seconds.
+# The command is terminated together with any processes it started.
+- description: command finishing within its timeout passes
+  command: sleep 0.1; echo done
+  timeout: 5
+  exitcode: 0
+  output: ^done
+
+- description: timeout can be a fraction of a second
+  command: echo quick
+  timeout: 0.5
+  output: ^quick

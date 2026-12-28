@@ -1,0 +1,43 @@
+npm notice
+npm notice 📦  cmdt@3.0.1-pre.0
+npm notice Tarball Contents
+npm notice 36.3kB AGENTS.md
+npm notice 4.3kB CHANGELOG.md
+npm notice 1.1kB LICENSE
+npm notice 8.7kB Makefile
+npm notice 204B Makefile-extras
+npm notice 11.5kB README.md
+npm notice 66B bin/cmdt.js
+npm notice 856B conf/commands.json
+npm notice 63B examples/failure.yml
+npm notice 665B examples/files.yml
+npm notice 433B examples/fixtures.yml
+npm notice 21B examples/fixtures/data/greeting.txt
+npm notice 11B examples/fixtures/notes.txt
+npm notice 569B examples/html-report.sh
+npm notice 686B examples/idempotent.yml
+npm notice 460B examples/params.yml
+npm notice 315B examples/sequence.yml
+npm notice 534B examples/stdin.yml
+npm notice 521B examples/streams.yml
+npm notice 153B examples/success-nix.yml
+npm notice 384B examples/timeout.yml
+npm notice 6.6kB lib/checker.js
+npm notice 1.8kB lib/cli.js
+npm notice 10.2kB lib/cmdt.js
+npm notice 3.1kB lib/reporters/console.js
+npm notice 9.2kB lib/reporters/html.js
+npm notice 5.2kB lib/test.js
+npm notice 1.3kB package.json
+npm notice 395B suntory.yml
+npm notice Tarball Details
+npm notice name: cmdt
+npm notice version: 3.0.1-pre.0
+npm notice filename: cmdt-3.0.1-pre.0.tgz
+npm notice package size: 33.2 kB
+npm notice unpacked size: 105.4 kB
+npm notice shasum: 107acebbdfa852627e8d99b04758dd7d825ed27c
+npm notice integrity: sha512-TRlxxc31D/BIY[...]Aw7kRSXd8tJ5g==
+npm notice total files: 29
+npm notice
+cmdt-3.0.1-pre.0.tgz

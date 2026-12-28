@@ -1,4 +1,4 @@
-test | /home/runner/work/cmdt/cmdt/node_modules/mocha/bin/mocha.js --colors --reporter spec --recursive test/
+test | /home/runner/work/cmdt/cmdt/node_modules/mocha/bin/mocha.js --colors --reporter /home/runner/work/cmdt/cmdt/node_modules/mochawesome --reporter-options consoleReporter=spec,reportDir=.bob/test/mocha,reportFilename=index,json=false,quiet=true --recursive test/
 
 [0m[0m
 [0m  checker - check[0m
@@ -7,6 +7,8 @@ test | /home/runner/work/cmdt/cmdt/node_modules/mocha/bin/mocha.js --colors --re
   [32m  [32m✔[39m[0m[90m should return exactly one error when exit codes differ[0m
   [32m  [32m✔[39m[0m[90m should return no error when expectations are the escaped actual values[0m
   [32m  [32m✔[39m[0m[90m should return at most one error per checked field for any expectation[0m
+  [32m  [32m✔[39m[0m[90m should report timeout first and no exit code error when command timed out[0m
+  [32m  [32m✔[39m[0m[90m should return no error when file expectations are built from the actual file states[0m
 
 [0m  checker - _checkExitCode[0m
   [32m  [32m✔[39m[0m[90m should return error when test result exit code does not match expected exit code[0m
@@ -27,6 +29,19 @@ test | /home/runner/work/cmdt/cmdt/node_modules/mocha/bin/mocha.js --colors --re
   [32m  [32m✔[39m[0m[90m should return error instead of throwing when expected regexp is invalid[0m
   [32m  [32m✔[39m[0m[90m should treat missing actual value as empty string when expectation is set[0m
 
+[0m  checker - _checkTimeout[0m
+  [32m  [32m✔[39m[0m[90m should return only timeout error instead of exit code error when command timed out[0m
+  [32m  [32m✔[39m[0m[90m should return timeout error even when test has no expectation[0m
+  [32m  [32m✔[39m[0m[90m should still check output when command timed out[0m
+
+[0m  checker - _checkFiles[0m
+  [32m  [32m✔[39m[0m[90m should return no error when files match their expectations[0m
+  [32m  [32m✔[39m[0m[90m should return error for each file which does not match its expectation[0m
+  [32m  [32m✔[39m[0m[90m should return error when file content expected regexp is invalid[0m
+  [32m  [32m✔[39m[0m[90m should return error when file state can't be read[0m
+  [32m  [32m✔[39m[0m[90m should treat missing file state as not existing when result has no files[0m
+  [32m  [32m✔[39m[0m[90m should treat missing content as empty when file content is checked[0m
+
 [0m  cli - exec[0m
   [32m  [32m✔[39m[0m[90m should contain commands with actions[0m
 
@@ -37,6 +52,8 @@ test | /home/runner/work/cmdt/cmdt/node_modules/mocha/bin/mocha.js --colors --re
   [32m  [32m✔[39m[0m[90m should execute test files and use number of failures as exit code[0m
   [32m  [32m✔[39m[0m[90m should cap exit code at 255 when there are more than 255 failures[0m
   [32m  [32m✔[39m[0m[90m should exit with error and not run tests when a test path does not exist[0m
+  [32m  [32m✔[39m[0m[90m should register interrupt handlers which abort running command and exit[0m
+  [32m  [32m✔[39m[0m[90m should exit with error and not run tests when timeout is invalid[0m
 
 [0m  cmdt - init[0m
   [32m  [32m✔[39m[0m[90m should delegate to ncp ncp when initialising the project[0m
@@ -51,11 +68,34 @@ test | /home/runner/work/cmdt/cmdt/node_modules/mocha/bin/mocha.js --colors --re
   [32m  [32m✔[39m[0m[90m should pass error to callback when html report directory cannot be created[0m
 
 [0m  cmdt - _exec[0m
-  [32m  [32m✔[39m[0m[90m should register exit and stdout+stderr data event listeners[0m
+  [32m  [32m✔[39m[0m[90m should spawn command in its own process group and collect output when command exits[0m
+  [32m  [32m✔[39m[0m[90m should write stdin to command then close stdin when test has stdin[0m
+  [32m  [32m✔[39m[0m[90m should write stdin as text when test stdin is a number[0m
+  [32m  [32m✔[39m[0m[90m should ignore stdin write error when command exits without reading its stdin[0m
+  [32m  [32m✔[39m[0m[90m should run command twice in the same directory when test is idempotent[0m
+  [32m  [32m✔[39m[0m[90m should run command once when test is not idempotent[0m
+  [32m  [32m✔[39m[0m[90m should record signal when command is terminated by a signal[0m
+  [32m  [32m✔[39m[0m[90m should kill process group and mark result as timed out when command runs longer than test timeout[0m
+  [32m  [32m✔[39m[0m[90m should use default timeout when test has no timeout of its own[0m
+  [32m  [32m✔[39m[0m[90m should not time out when there is no timeout[0m
+  [32m  [32m✔[39m[0m[90m should cancel timeout when command exits before the timeout[0m
+  [32m  [32m✔[39m[0m[90m should finish test only once when spawn fails with error and close[0m
+
+[0m  cmdt - _readFiles[0m
+  [32m  [32m✔[39m[0m[90m should return undefined when test has no files expectations[0m
+  [32m  [32m✔[39m[0m[90m should read file states relative to test directory, and content only when checked[0m
+  [32m  [32m✔[39m[0m[90m should record error when file state can't be read[0m
+
+[0m  cmdt - abort[0m
+  [32m  [32m✔[39m[0m[90m should kill running command's process group when a command is running[0m
+  [32m  [32m✔[39m[0m[90m should do nothing when no command is running[0m
+  [32m  [32m✔[39m[0m[90m should ignore error when process group has already exited[0m
 
 [0m  cmdt - _testCb[0m
   [32m  [32m✔[39m[0m[90m should emit success to reporter when there is no error[0m
   [32m  [32m✔[39m[0m[90m should emit failure to reporter when there is an error[0m
+  [32m  [32m✔[39m[0m[90m should add second run errors with prefix when idempotent test's second run fails[0m
+  [32m  [32m✔[39m[0m[90m should succeed when idempotent test's both runs meet expectations[0m
 
 [0m  console - _segment[0m
 
@@ -66,21 +106,23 @@ test | /home/runner/work/cmdt/cmdt/node_modules/mocha/bin/mocha.js --colors --re
   [32m  [32m✔[39m[0m[90m should not log directory when debug is disabled[0m
 
 [0m  html - render[0m
-  [32m  [32m✔[39m[0m[90m should produce the same markup structure whatever text the results contain[0m[33m (50ms)[0m
-  [32m  [32m✔[39m[0m[90m should render one collapsible section per test for any results[0m
+  [32m  [32m✔[39m[0m[90m should produce the same markup structure whatever text the results contain[0m[31m (91ms)[0m
+  [32m  [32m✔[39m[0m[90m should render one collapsible section per test for any results[0m[33m (51ms)[0m
 
 [0m  html - render[0m
   [32m  [32m✔[39m[0m[90m should render a complete html document with summary when there are results[0m
   [32m  [32m✔[39m[0m[90m should group tests by file in execution order with per file pass count[0m
   [32m  [32m✔[39m[0m[90m should expand failed tests and list their errors when test fails[0m
   [32m  [32m✔[39m[0m[90m should collapse passed tests without error list when test passes[0m
+  [32m  [32m✔[39m[0m[90m should show stdin row only when test has stdin[0m
+  [32m  [32m✔[39m[0m[90m should show second run exit code and output when test ran twice[0m
   [32m  [32m✔[39m[0m[90m should use command as name when test has no description[0m
   [32m  [32m✔[39m[0m[90m should escape html special characters when values contain markup[0m
   [32m  [32m✔[39m[0m[90m should only show expected output fields which are set when rendering rows[0m
   [32m  [32m✔[39m[0m[90m should show signal as actual exit code when process is terminated by a signal[0m
   [32m  [32m✔[39m[0m[90m should show none as actual exit code when there is no exit code nor signal[0m
   [32m  [32m✔[39m[0m[90m should render failure without result and errors when they are missing[0m
-  [32m  [32m✔[39m[0m[90m should truncate output when it is longer than 65536 characters[0m[31m (758ms)[0m
+  [32m  [32m✔[39m[0m[90m should truncate output when it is longer than 65536 characters[0m[31m (1513ms)[0m
   [32m  [32m✔[39m[0m[90m should show no tests message and zero duration when there are no results[0m
   [32m  [32m✔[39m[0m[90m should default date to now when date is not specified[0m
 
@@ -97,9 +139,22 @@ test | /home/runner/work/cmdt/cmdt/node_modules/mocha/bin/mocha.js --colors --re
   [32m  [32m✔[39m[0m[90m should pass error to callback when test file is not a list[0m
   [32m  [32m✔[39m[0m[90m should pass error to callback when a test has no command[0m
   [32m  [32m✔[39m[0m[90m should pass error to callback when a test item is null[0m
+  [32m  [32m✔[39m[0m[90m should convert timeout to number when test has a valid timeout[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when test has an invalid timeout[0m
+  [32m  [32m✔[39m[0m[90m should accept text stdin when test has stdin[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when test stdin is not text[0m
+  [32m  [32m✔[39m[0m[90m should normalise file modes when test has valid files expectations[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when test idempotent is not a boolean[0m
+
+[0m  test - load files validation[0m
+  [32m  [32m✔[39m[0m[90m should pass error to callback when test has invalid files expectations[0m
+
+[0m  test - parseTimeout[0m
+  [32m  [32m✔[39m[0m[90m should return number of seconds when value is a positive number or numeric string[0m
+  [32m  [32m✔[39m[0m[90m should return undefined when value is not a positive finite number[0m
 
 
-[92m [0m[32m 63 passing[0m[90m (901ms)[0m
+[92m [0m[32m 106 passing[0m[90m (2s)[0m
 
 SUCCESS | exit code 0
 ---------------|---------|----------|---------|---------|-------------------

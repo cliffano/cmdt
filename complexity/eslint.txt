@@ -1,0 +1,12 @@
+Checked 6 files, found 0 errors and 4 warnings.
+
+lib/checker.js
+  160:1  warning  Function '__checkFile' has a complexity of 11. Maximum allowed is 10.  complexity
+
+lib/reporters/html.js
+  141:1  warning  Function '_renderTest' has a complexity of 13. Maximum allowed is 10.  complexity
+
+lib/test.js
+  54:1  warning  Function '_validateFiles' has a complexity of 16. Maximum allowed is 10.  complexity
+  97:1  warning  Function 'load' has a complexity of 19. Maximum allowed is 10.  complexity
+

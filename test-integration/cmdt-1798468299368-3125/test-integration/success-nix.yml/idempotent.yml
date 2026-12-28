@@ -1,0 +1,20 @@
+# An idempotent test runs its command twice in the same directory, and the
+# second run must also meet all of the test's expectations.
+- description: creating a directory with -p can be repeated
+  command: mkdir -p build/output
+  idempotent: true
+  exitcode: 0
+  files:
+    - path: build/output
+
+# The output may differ between runs, as long as it still matches.
+- description: config is created once, re-running leaves it unchanged
+  command: >-
+    if [ -f app.conf ]; then echo "app.conf already exists";
+    else echo "port=8080" > app.conf; echo "created app.conf"; fi
+  idempotent: true
+  exitcode: 0
+  output: app\.conf
+  files:
+    - path: app.conf
+      content: ^port=8080\n$

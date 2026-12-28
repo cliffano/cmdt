@@ -1,0 +1,3 @@
+- command: mkdir dist
+  idempotent: true
+  exitcode: 0

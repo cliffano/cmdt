@@ -1,0 +1,2 @@
+- command: sleep 30
+  timeout: 0.5
