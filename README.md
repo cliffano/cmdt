@@ -58,6 +58,12 @@ Run commands in a different base directory instead of the operating system's tem
 cmdt run --base-dir <base_dir> <file>.yml
 ```
 
+Fail any test which runs longer than a timeout, in seconds. A test's own `timeout` field takes precedence over this default:
+
+```bash
+cmdt run --timeout 30 <file>.yml <dir>
+```
+
 Write an HTML report of the test results, in addition to the console output. The report is a single self-contained file, and its parent directory is created when it doesn't exist:
 
 ```bash
@@ -105,6 +111,10 @@ A test file is a YAML list of tests. Each test has a command, and optionally the
 | `output` | stdout + stderr output, regexp matching | No |
 | `stdout` | stdout only output, regexp matching | No |
 | `stderr` | stderr only output, regexp matching | No |
+| `files` | list of file checks, run after the command, see [Files](#files) | No |
+| `idempotent` | if `true`, run the command a second time, which must also meet the expectations, see [Idempotence](#idempotence) | No |
+| `stdin` | text written to the command's stdin, which is then closed | No |
+| `timeout` | maximum duration in seconds, e.g. `10` or `0.5`, the test fails when the command runs longer | No |
 
 A field which is not specified is not checked.
 
@@ -120,6 +130,22 @@ Output is not trimmed, so commands such as `echo` leave a trailing newline. Eith
 ```
 
 An invalid regular expression is reported as a test failure.
+
+### Stdin
+
+Input can be written to the command's stdin. Use a YAML block scalar for multiple lines:
+
+```yaml
+- command: tr a-z A-Z
+  stdin: hello
+  output: ^HELLO$
+
+- command: wc -l
+  stdin: |
+    line one
+    line two
+  output: ^\s*2\s*$
+```
 
 ### Parameters
 
@@ -158,6 +184,43 @@ Parameter substitution rules:
 * A placeholder is replaced only when there is a parameter with that name, whose value is a string, number, or boolean. Anything else is left as it is, so shell syntax such as `awk '{print $1}'` works. An unset environment variable such as `{_env.UNSET}` is left as it is, rather than replaced with a blank.
 * A shell variable written as `${name}` is substituted if there is also a parameter called `name`. Use `$name` in the command to refer to the shell variable instead.
 
+### Files
+
+Files and directories can be checked after the command runs, to test a command's side effects:
+
+```yaml
+- command: echo "secret" > token.txt; chmod 600 token.txt; rm -f scratch.tmp
+  files:
+    - path: token.txt
+      content: ^secret\n$
+      mode: "0600"
+    - path: scratch.tmp
+      exists: false
+```
+
+| Name | Description | Mandatory |
+|------|-------------|-----------|
+| `path` | file or directory path, relative to the test execution directory, or absolute | Yes |
+| `exists` | whether the path is expected to exist, default: `true` | No |
+| `content` | file content, regexp matching, like `output` | No |
+| `mode` | permissions as a quoted octal string, e.g. `"0644"` or `"755"` | No |
+
+`mode` must be quoted, because YAML reads an unquoted `0644` as the decimal number 420. `content` and `mode` can't be used with `exists: false`.
+
+### Idempotence
+
+Commands such as `init`, `install`, or `migrate` should be safe to run again. An idempotent test runs its command twice, in the same directory, and the second run must also meet all of the test's expectations, including its file checks:
+
+```yaml
+- command: mkdir -p build/output
+  idempotent: true
+  exitcode: 0
+  files:
+    - path: build/output
+```
+
+The output of the two runs doesn't have to be identical, only to match the expectations, so a command can report "created" first and "already exists" on the second run. Errors from the second run are prefixed with `Second run:`, and the HTML report shows the second run's exit code and output.
+
 ### Fixtures
 
 Fixture files and directories can be specified in a `fixtures` list. They will then be copied to the test execution directory before the tests run:
@@ -179,6 +242,9 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 
 ### Execution
 
+* There is no timeout unless one is set, either with the `timeout` field or the `--timeout` option. A command which never exits otherwise keeps the run waiting.
+* A command's stdin is always closed after the test's `stdin` text, if any, is written. A command which reads from stdin gets end of input rather than waiting for input that never comes. Like `output`, `stdin` is not parameter-substituted.
+* A command which times out is terminated together with any processes it started, and its test fails with a `Timed out after <timeout> seconds` error, whatever its other expectations. Its output up to that point is still checked.
 * Tests in a file run in order and share one execution directory, so a test can use files created by an earlier test. Each test file has its own directory.
 * Commands are run by `/bin/sh`. On Debian and Ubuntu, this is `dash` rather than `bash`, so bash-only features such as the `time` keyword are not available. Use `bash -c '...'` when a test needs bash.
 
@@ -192,6 +258,10 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 | [params.yml](examples/params.yml) | parameters and environment variables |
 | [fixtures.yml](examples/fixtures.yml) | copying fixture files and directories |
 | [sequence.yml](examples/sequence.yml) | tests sharing a directory, in order |
+| [timeout.yml](examples/timeout.yml) | test timeouts |
+| [stdin.yml](examples/stdin.yml) | writing to a command's stdin, including multi-line input |
+| [files.yml](examples/files.yml) | checking files created, changed, or removed by a command |
+| [idempotent.yml](examples/idempotent.yml) | checking that a command can be safely repeated |
 | [html-report.sh](examples/html-report.sh) | running tests with an HTML report, `bash html-report.sh [report_file]` |
 
 ## Screenshots
@@ -208,7 +278,7 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 <!-- BEGIN:BUILD_REPORTS -->
 Build reports:
 
-* [Code complexity report](https://cliffano.github.io/cmdt/complexity/plato/index.html)
+* [Code complexity report](https://cliffano.github.io/cmdt/complexity/eslint.txt)
 * [Unit tests report](https://cliffano.github.io/cmdt/test/mocha.txt)
 * [Test coverage report](https://cliffano.github.io/cmdt/coverage/c8/index.html)
 * [Integration tests report](https://cliffano.github.io/cmdt/test-integration/cmdt.txt)

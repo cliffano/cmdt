@@ -86,4 +86,53 @@ describe("checker - check", function () {
       }),
     );
   });
+
+  it("should report timeout first and no exit code error when command timed out", function () {
+    fc.assert(
+      fc.property(
+        resultArb,
+        fc.integer({ min: 1, max: 3600 }),
+        fc.option(fc.integer(), { nil: undefined }),
+        function (result, timeout, exitcode) {
+          const timedOut = Object.assign({}, result, {
+            exitcode: null,
+            timedout: true,
+            timeout: timeout,
+          });
+          const errors = checker.check(timedOut, { exitcode: exitcode });
+          assert.equals(errors.length, 1);
+          assert.isTrue(errors[0].startsWith("Timed out after " + timeout));
+        },
+      ),
+    );
+  });
+
+  it("should return no error when file expectations are built from the actual file states", function () {
+    const fileStateArb = fc.oneof(
+      fc.record({ exists: fc.constant(false) }),
+      fc.record({
+        exists: fc.constant(true),
+        directory: fc.constant(false),
+        content: fc.string(),
+        mode: fc.integer({ min: 0, max: 0o7777 }).map(function (mode) {
+          return mode.toString(8).padStart(3, "0");
+        }),
+      }),
+    );
+    fc.assert(
+      fc.property(fc.array(fileStateArb), function (states) {
+        const files = states.map(function (state, index) {
+          const path = "file" + index;
+          return state.exists
+            ? {
+                path: path,
+                content: "^" + _escapeRegExp(state.content) + "$",
+                mode: state.mode,
+              }
+            : { path: path, exists: false };
+        });
+        assert.equals(checker.check({ files: states }, { files: files }), []);
+      }),
+    );
+  });
 });

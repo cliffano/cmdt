@@ -1,0 +1,22 @@
+# files checks paths after the command runs. Paths are relative to the
+# test's execution directory. Quote mode, YAML reads an unquoted 0600 as 384.
+- description: command creates a file with the expected content and permissions
+  command: echo "secret" > token.txt; chmod 600 token.txt
+  exitcode: 0
+  files:
+    - path: token.txt
+      content: ^secret\n$
+      mode: "0600"
+
+- description: command creates a directory
+  command: mkdir -p build/output
+  exitcode: 0
+  files:
+    - path: build/output
+
+- description: command removes its temporary file
+  command: touch scratch.tmp; rm scratch.tmp
+  exitcode: 0
+  files:
+    - path: scratch.tmp
+      exists: false

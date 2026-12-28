@@ -10,23 +10,31 @@ const optional = function (arb) {
   return fc.option(arb, { nil: undefined });
 };
 
+const runArb = fc.record({
+  exitcode: fc.option(fc.integer(), { nil: null }),
+  signal: optional(fc.string()),
+  output: fc.string(),
+  stdout: fc.string(),
+  stderr: fc.string(),
+});
+
 const entryArb = fc.record({
   status: fc.constantFrom("success", "failure"),
   test: fc.record({
     file: fc.string(),
     command: fc.string(),
     description: optional(fc.string()),
+    stdin: optional(fc.string()),
     exitcode: optional(fc.integer()),
     output: optional(fc.string()),
     stdout: optional(fc.string()),
     stderr: optional(fc.string()),
   }),
-  result: fc.record({
-    exitcode: fc.option(fc.integer(), { nil: null }),
-    signal: optional(fc.string()),
-    output: fc.string(),
-    stdout: fc.string(),
-    stderr: fc.string(),
+  result: fc.tuple(runArb, optional(runArb)).map(function ([
+    result,
+    secondRun,
+  ]) {
+    return secondRun ? Object.assign(result, { secondRun }) : result;
   }),
   errors: fc.array(fc.string()),
 });

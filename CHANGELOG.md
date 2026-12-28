@@ -5,6 +5,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
+### Added
+- Add test timeout, via `timeout` test field and `run --timeout <seconds>` default option
+- Add timeout example
+- Add `stdin` test field, written to the command's stdin
+- Add stdin example
+- Add `files` test field, checking the existence, content, and mode of files after the command runs
+- Add files example
+- Add `idempotent` test field, running the command a second time which must also meet the test's expectations
+- Add idempotent example
+
+### Changed
+- Run each test command in its own process group, so that a timed out command is terminated together with any processes it started
+- Terminate the running test command when cmdt is interrupted with SIGINT or SIGTERM
+- Upgrade Suntory to 1.16.0
+
+### Fixed
+- Fix command reading from stdin waiting forever, stdin is now closed after the test's stdin is written
 
 ## 3.0.0 - 2026-12-20
 ### Added
