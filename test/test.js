@@ -270,6 +270,18 @@ describe("test - load", function () {
       done();
     });
   });
+
+  it("should pass error to callback when test idempotent is not a boolean", function (done) {
+    this.mockYamljs
+      .expects("load")
+      .withExactArgs("sometext")
+      .returns([{ command: "a", idempotent: "yes" }]);
+    test.load("somefile", function (err, tests) {
+      assert.equals(err.message, "somefile: idempotent must be true or false");
+      assert.isUndefined(tests);
+      done();
+    });
+  });
 });
 
 describe("test - load files validation", function () {

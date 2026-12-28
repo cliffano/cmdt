@@ -11,6 +11,6 @@ report_file="${1:-../stage/test-examples/cmdt-report.html}"
 
 cmdt run \
   --html-report "${report_file}" \
-  success-nix.yml streams.yml params.yml fixtures.yml sequence.yml timeout.yml stdin.yml files.yml
+  success-nix.yml streams.yml params.yml fixtures.yml sequence.yml timeout.yml stdin.yml files.yml idempotent.yml
 
 echo "HTML report written to ${report_file}"

@@ -10,6 +10,14 @@ const optional = function (arb) {
   return fc.option(arb, { nil: undefined });
 };
 
+const runArb = fc.record({
+  exitcode: fc.option(fc.integer(), { nil: null }),
+  signal: optional(fc.string()),
+  output: fc.string(),
+  stdout: fc.string(),
+  stderr: fc.string(),
+});
+
 const entryArb = fc.record({
   status: fc.constantFrom("success", "failure"),
   test: fc.record({
@@ -22,12 +30,11 @@ const entryArb = fc.record({
     stdout: optional(fc.string()),
     stderr: optional(fc.string()),
   }),
-  result: fc.record({
-    exitcode: fc.option(fc.integer(), { nil: null }),
-    signal: optional(fc.string()),
-    output: fc.string(),
-    stdout: fc.string(),
-    stderr: fc.string(),
+  result: fc.tuple(runArb, optional(runArb)).map(function ([
+    result,
+    secondRun,
+  ]) {
+    return secondRun ? Object.assign(result, { secondRun }) : result;
   }),
   errors: fc.array(fc.string()),
 });

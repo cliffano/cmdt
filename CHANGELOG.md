@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add stdin example
 - Add `files` test field, checking the existence, content, and mode of files after the command runs
 - Add files example
+- Add `idempotent` test field, running the command a second time which must also meet the test's expectations
+- Add idempotent example
 
 ### Changed
 - Run each test command in its own process group, so that a timed out command is terminated together with any processes it started

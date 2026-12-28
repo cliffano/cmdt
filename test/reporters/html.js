@@ -104,6 +104,47 @@ describe("html - render", function () {
     assert.isFalse(withoutStdin.includes("<th>stdin</th>"));
   });
 
+  it("should show second run exit code and output when test ran twice", function () {
+    const entry = _failure("a.yml", "mkdir dist", ["Second run: someerror"], {
+      exitcode: 0,
+      output: "",
+      secondRun: { exitcode: 1, output: "<File exists>" },
+    });
+    const report = html.render({ results: [entry], date: DATE });
+    assert.isTrue(
+      report.includes(
+        "<tr><th>second run exit code</th><td><pre>0</pre></td><td><pre>1</pre></td></tr>",
+      ),
+    );
+    assert.isTrue(
+      report.includes(
+        "<tr><th>second run output</th><td><pre>&lt;File exists&gt;</pre></td></tr>",
+      ),
+    );
+    const once = html.render({
+      results: [_success("a.yml", "cmd")],
+      date: DATE,
+    });
+    assert.isFalse(once.includes("second run"));
+
+    const noExpectedExitCode = html.render({
+      results: [
+        {
+          status: "success",
+          test: { file: "a.yml", command: "cmd", idempotent: true },
+          result: { exitcode: 0, secondRun: { exitcode: 0 } },
+          errors: [],
+        },
+      ],
+      date: DATE,
+    });
+    assert.isTrue(
+      noExpectedExitCode.includes(
+        '<tr><th>second run exit code</th><td><span class="empty">(none)</span></td><td><pre>0</pre></td></tr>',
+      ),
+    );
+  });
+
   it("should use command as name when test has no description", function () {
     const report = html.render({
       results: [_success("a.yml", "somecommand")],

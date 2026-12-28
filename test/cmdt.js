@@ -491,6 +491,62 @@ describe("cmdt - _exec", function () {
     this.proc.emit("close", 0, null);
   });
 
+  it("should run command twice in the same directory when test is idempotent", function (done) {
+    const procs = [this.proc, _fakeProcess()];
+    this.mockChild
+      .expects("spawn")
+      .twice()
+      .withExactArgs("mkdir -p out", {
+        cwd: "sometestdir",
+        shell: true,
+        detached: true,
+      })
+      .onFirstCall()
+      .returns(procs[0])
+      .onSecondCall()
+      .returns(procs[1]);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [
+      {
+        command: "mkdir -p out",
+        file: "file1.yml",
+        idempotent: true,
+        stdin: "someinput",
+      },
+    ];
+    cmdt._exec(tests, "sometestdir", function () {
+      const data = cmdt._execData["0-file1.yml"];
+      assert.equals(data.output, "first");
+      assert.equals(data.exitcode, 0);
+      assert.equals(data.secondRun.output, "second");
+      assert.equals(data.secondRun.exitcode, 1);
+      assert.isUndefined(data.secondRun.secondRun);
+      // stdin is written to each run
+      assert.isTrue(procs[0].stdin.end.calledOnceWithExactly("someinput"));
+      assert.isTrue(procs[1].stdin.end.calledOnceWithExactly("someinput"));
+      done();
+    });
+
+    procs[0].stdout.emit("data", "first");
+    procs[0].emit("close", 0, null);
+    // second run only starts after the first one finishes
+    procs[1].stdout.emit("data", "second");
+    procs[1].emit("close", 1, null);
+  });
+
+  it("should run command once when test is not idempotent", function (done) {
+    this.mockChild.expects("spawn").once().returns(this.proc);
+
+    const cmdt = new Cmdt({ baseDir: "somebasedir" });
+    const tests = [{ command: "a", file: "file1.yml", idempotent: false }];
+    cmdt._exec(tests, "sometestdir", function () {
+      assert.isUndefined(cmdt._execData["0-file1.yml"].secondRun);
+      done();
+    });
+    this.proc.emit("close", 0, null);
+  });
+
   it("should record signal when command is terminated by a signal", function (done) {
     this.mockChild.expects("spawn").once().returns(this.proc);
 
@@ -757,6 +813,49 @@ describe("cmdt - _testCb", function () {
       assert.equals(cmdt._results[0].errors, [
         "Output: 'someoutput' does not match expected regexp 'someotheroutput'",
       ]);
+      done();
+    })();
+  });
+
+  it("should add second run errors with prefix when idempotent test's second run fails", function (done) {
+    const test = {
+      execId: "0-file1.yml",
+      file: "file1.yml",
+      exitcode: 0,
+      output: "^created",
+    };
+    this.mockReporter
+      .expects("emit")
+      .once()
+      .withArgs("failure", [
+        "Second run: Exit code 1 does not match expected 0",
+        "Second run: Output: 'already exists' does not match expected regexp '^created'",
+      ]);
+
+    const cmdt = new Cmdt();
+    cmdt._execData["0-file1.yml"] = {
+      exitcode: 0,
+      output: "created",
+      secondRun: { exitcode: 1, output: "already exists" },
+    };
+    cmdt._testCb(test, function () {
+      assert.equals(cmdt._results[0].status, "failure");
+      done();
+    })();
+  });
+
+  it("should succeed when idempotent test's both runs meet expectations", function (done) {
+    const test = { execId: "0-file1.yml", file: "file1.yml", exitcode: 0 };
+    this.mockReporter.expects("emit").once().withArgs("success");
+
+    const cmdt = new Cmdt();
+    cmdt._execData["0-file1.yml"] = {
+      exitcode: 0,
+      output: "",
+      secondRun: { exitcode: 0, output: "" },
+    };
+    cmdt._testCb(test, function () {
+      assert.equals(cmdt._results[0].status, "success");
       done();
     })();
   });

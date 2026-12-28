@@ -112,6 +112,7 @@ A test file is a YAML list of tests. Each test has a command, and optionally the
 | `stdout` | stdout only output, regexp matching | No |
 | `stderr` | stderr only output, regexp matching | No |
 | `files` | list of file checks, run after the command, see [Files](#files) | No |
+| `idempotent` | if `true`, run the command a second time, which must also meet the expectations, see [Idempotence](#idempotence) | No |
 | `stdin` | text written to the command's stdin, which is then closed | No |
 | `timeout` | maximum duration in seconds, e.g. `10` or `0.5`, the test fails when the command runs longer | No |
 
@@ -206,6 +207,20 @@ Files and directories can be checked after the command runs, to test a command's
 
 `mode` must be quoted, because YAML reads an unquoted `0644` as the decimal number 420. `content` and `mode` can't be used with `exists: false`.
 
+### Idempotence
+
+Commands such as `init`, `install`, or `migrate` should be safe to run again. An idempotent test runs its command twice, in the same directory, and the second run must also meet all of the test's expectations, including its file checks:
+
+```yaml
+- command: mkdir -p build/output
+  idempotent: true
+  exitcode: 0
+  files:
+    - path: build/output
+```
+
+The output of the two runs doesn't have to be identical, only to match the expectations, so a command can report "created" first and "already exists" on the second run. Errors from the second run are prefixed with `Second run:`, and the HTML report shows the second run's exit code and output.
+
 ### Fixtures
 
 Fixture files and directories can be specified in a `fixtures` list. They will then be copied to the test execution directory before the tests run:
@@ -246,6 +261,7 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 | [timeout.yml](examples/timeout.yml) | test timeouts |
 | [stdin.yml](examples/stdin.yml) | writing to a command's stdin, including multi-line input |
 | [files.yml](examples/files.yml) | checking files created, changed, or removed by a command |
+| [idempotent.yml](examples/idempotent.yml) | checking that a command can be safely repeated |
 | [html-report.sh](examples/html-report.sh) | running tests with an HTML report, `bash html-report.sh [report_file]` |
 
 ## Screenshots
