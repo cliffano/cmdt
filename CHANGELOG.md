@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Run each test command in its own process group, so that a timed out command is terminated together with any processes it started
 - Terminate the running test command when cmdt is interrupted with SIGINT or SIGTERM
+- Upgrade Suntory to 1.16.0
 
 ### Fixed
 - Fix command reading from stdin waiting forever, stdin is now closed after the test's stdin is written

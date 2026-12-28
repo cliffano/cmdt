@@ -278,7 +278,7 @@ Fixture paths are relative to the directory where Cmdt is run, not to the test f
 <!-- BEGIN:BUILD_REPORTS -->
 Build reports:
 
-* [Code complexity report](https://cliffano.github.io/cmdt/complexity/plato/index.html)
+* [Code complexity report](https://cliffano.github.io/cmdt/complexity/eslint.txt)
 * [Unit tests report](https://cliffano.github.io/cmdt/test/mocha.txt)
 * [Test coverage report](https://cliffano.github.io/cmdt/coverage/c8/index.html)
 * [Integration tests report](https://cliffano.github.io/cmdt/test-integration/cmdt.txt)
