@@ -1,5 +1,5 @@
 - Loading renderer
-[32m✔[39m Loading renderer (678ms)
+[32m✔[39m Loading renderer (734ms)
 - Validating options
 [32m✔[39m Validating options (1ms)
 - Reading sources & docs
@@ -7,16 +7,16 @@
 - Resolving prose images
 clean-jsdoc-theme: could not read image 'screenshots/success-dir.jpg?raw=true' (looked in: /home/runner/work/cmdt/cmdt/screenshots/success-dir.jpg?raw=true); leaving it as-is.
 clean-jsdoc-theme: could not read image 'screenshots/failure-file-debug.jpg?raw=true' (looked in: /home/runner/work/cmdt/cmdt/screenshots/failure-file-debug.jpg?raw=true); leaving it as-is.
-[32m✔[39m Resolving prose images (4ms)
+[32m✔[39m Resolving prose images (5ms)
 - Generating pages
-[32m✔[39m Generating pages (138ms)
+[32m✔[39m Generating pages (144ms)
 - Rendering site
-[32m✔[39m Rendering site (847ms)
+[32m✔[39m Rendering site (886ms)
 - Cleaning output
-[32m✔[39m Cleaning output (4ms)
+[32m✔[39m Cleaning output (1ms)
 - Writing files
-[32m✔[39m Writing files (12ms)
-clean-jsdoc-theme — build complete in 0.85s
+[32m✔[39m Writing files (11ms)
+clean-jsdoc-theme — build complete in 0.89s
 Output: .bob/doc/jsdoc/  (12 pages, 23 assets)
 
   Route                                            Size    (gzip)
@@ -35,8 +35,8 @@ Output: .bob/doc/jsdoc/  (12 pages, 23 assets)
   /source/test-js                               20.3 kB    5.3 kB
 ─────────────────────────────────────────────────────────────────
   Assets
-  _assets/styles.my7dl6k1-f7c48f7a.css          45.0 kB    8.5 kB
-  _assets/search-index.my7dl6k1-f7c48f7a.json   15.3 kB    4.4 kB
+  _assets/styles.my7ehlay-f7c48f7a.css          45.0 kB    8.5 kB
+  _assets/search-index.my7ehlay-f7c48f7a.json   15.3 kB    4.4 kB
   _islands/theme-toggle-TSWJMPLW.js               818 B     450 B
   _islands/settings-36T5K3U2.js                   814 B     446 B
   _islands/code-viewer-JDKMRZOS.js                880 B     467 B
